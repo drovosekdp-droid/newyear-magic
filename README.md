@@ -13,7 +13,7 @@
 
 | Робочий стіл / Desktop / Рабочий стол | Повноекранне відео / Fullscreen Video / Полноэкранное видео |
 | :---: | :---: |
-| <img width="2560" height="1440" alt="desktop" src="https://https://github.comdesktop.jpg" /> | <img width="2558" height="1360" alt="fullscreen" src="https://https://github.comfullscreen.jpg" /> |
+| <img width="2558" height="1360" alt="fullscreen" src="https://github.com/user-attachments/assets/3b859b60-c2ef-4a4e-ac15-445443d326b1" /> | <img width="2560" height="1440" alt="desktop" src="https://github.com/user-attachments/assets/7c8da1ce-d63b-410d-ab8a-83d9a57b4b9f" /> |
 
 ---
 
