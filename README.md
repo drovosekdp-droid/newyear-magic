@@ -1,28 +1,19 @@
-# newyear-magic
-# 🎄 New Year Magic / Новорічна Магія / Новогодняя Магия (v1.4)
+# 🎄 Новорічна Магія / New Year Magic (`newyear-magic`)
 
-<img width="1365" height="727" alt="Снимок экрана от 2026-12-17 13-23-30" src="https://github.com/user-attachments/assets/83dd2150-c3a0-407e-b212-4c6d22310872" />
+![Version](https://img.shields.io/badge/version-1.6-brightgreen)
+![Platform](https://img.shields.io/badge/platform-Linux%20(Debian%20%7C%20Ubuntu%20%7C%20Mint)-blue)
+![Python](https://img.shields.io/badge/python-3.x-yellow)
+![GTK](https://img.shields.io/badge/GTK-3.0-orange)
 
-
-📥 **[Download `newyear-magic_1.4_all.deb` (GitHub Releases)](https://github.com)**
+**Мова / Language / Язык:** [🇺🇦 Українська](#-українська) | [🇬🇧 English](#-english) | [🇷🇺 Русский](#-русский)
 
 ---
 
-## 🇬🇧 English
-A lightweight festive desktop bundle for **Linux Mint Cinnamon** and X11-based Ubuntu/Debian desktops (built and optimized together with Gemini AI).
+## 📸 Скріншоти / Screenshots / Скриншоты
 
-### Features
-* **Draggable animated Christmas tree** always on top — freely move it anywhere on your screen, position is saved automatically.
-* **Lightweight snow over windows** (`xsnow`) — pre-configured for low CPU usage without clutter.
-* **Retro click-through string lights** — adapts to screen width, alternates between blinking and running lights, and passes mouse clicks right through to browser tabs.
-* **One-click toggle** — accessible directly from your **Start / Applications** menu.
-
-### Installation & Removal
-```bash
-sudo apt install ./newyear-magic_1.4_all.deb
-```
-Open **Start** menu → search for **«Новорічна Магія»** (right-click → *Add to panel*).  
-To uninstall: `sudo apt remove newyear-magic`
+| Робочий стіл / Desktop / Рабочий стол | Повноекранне відео / Fullscreen Video / Полноэкранное видео |
+| :---: | :---: |
+| <img width="2560" height="1440" alt="desktop" src="https://https://github.comdesktop.jpg" /> | <img width="2558" height="1360" alt="fullscreen" src="https://https://github.comfullscreen.jpg" /> |
 
 ---
 
