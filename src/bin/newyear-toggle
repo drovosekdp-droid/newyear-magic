@@ -1,0 +1,12 @@
+#!/bin/bash
+if pgrep -f "newyear-tree" > /dev/null || pgrep -f "newyear-snow" > /dev/null || pgrep -f "newyear-garland" > /dev/null; then
+    pkill -f "newyear-tree"
+    pkill -f "newyear-snow"
+    pkill -f "newyear-garland"
+else
+    gsettings set org.cinnamon.muffin unredirect-fullscreen-windows false 2>/dev/null
+    nohup /usr/local/bin/newyear-tree >/dev/null 2>&1 &
+    nohup /usr/local/bin/newyear-snow >/dev/null 2>&1 &
+
+nohup /usr/local/bin/newyear-garland >/dev/null 2>&1 &
+fi

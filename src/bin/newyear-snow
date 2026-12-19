@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+import gi, signal, math, random, cairo, ctypes
+gi.require_version('Gtk', '3.0')
+gi.require_version('GdkX11', '3.0')
+from gi.repository import Gtk, Gdk, GdkX11, GLib
+
+signal.signal(signal.SIGINT, signal.SIG_DFL)
+
+x11 = ctypes.cdll.LoadLibrary("libX11.so.6")
+xfixes = ctypes.cdll.LoadLibrary("libXfixes.so.3")
+x11.XOpenDisplay.restype = ctypes.c_void_p
+xfixes.XFixesCreateRegion.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int]
+xfixes.XFixesCreateRegion.restype = ctypes.c_ulong
+xfixes.XFixesSetWindowShapeRegion.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_ulong]
+xfixes.XFixesDestroyRegion.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
+
+def set_x11_click_through(gtk_window):
+    gdk_win = gtk_window.get_window()
+    if not gdk_win:
+        return False
+    xid = gdk_win.get_xid()
+    dpy = x11.XOpenDisplay(None)
+    if dpy and xid:
+        region = xfixes.XFixesCreateRegion(dpy, None, 0)
+        xfixes.XFixesSetWindowShapeRegion(dpy, xid, 2, 0, 0, region)
+        xfixes.XFixesDestroyRegion(dpy, region)
+        x11.XFlush(dpy)
+        x11.XCloseDisplay(dpy)
+    return False
+
+win = Gtk.Window()
+win.set_decorated(False)
+win.set_keep_above(True)
+win.set_accept_focus(False)
+win.set_skip_taskbar_hint(True)
+win.set_skip_pager_hint(True)
+win.set_app_paintable(True)
+win.set_type_hint(Gdk.WindowTypeHint.UTILITY)
+
+screen = win.get_screen()
+visual = screen.get_rgba_visual()
+if visual:
+    win.set_visual(visual)
+
+display = Gdk.Display.get_default()
+monitor = display.get_primary_monitor() or display.get_monitor(0)
+geom = monitor.get_geometry()
+width = geom.width
+height = geom.height
+
+win.set_default_size(width, height)
+win.move(0, 0)
+win.connect("map-event", lambda w, e: set_x11_click_through(w))
+
+flakes = []
+for _ in range(85):
+    flakes.append({
+        "x": random.uniform(0, width),
+        "y": random.uniform(0, height),
+        "r": random.uniform(1.8, 3.8),
+        "vy": random.uniform(1.2, 3.0),
+        "phase": random.uniform(0, math.pi * 2),
+        "freq": random.uniform(0.02, 0.05),
+        "amp": random.uniform(0.5, 1.5),
+        "alpha": random.uniform(0.55, 0.9)
+    })
+
+def on_draw(widget, cr):
+    cr.set_operator(cairo.OPERATOR_SOURCE)
+    cr.set_source_rgba(0, 0, 0, 0)
+    cr.paint()
+    cr.set_operator(cairo.OPERATOR_OVER)
+
+    for f in flakes:
+        cr.set_source_rgba(1.0, 1.0, 1.0, f["alpha"])
+        cr.arc(f["x"], f["y"], f["r"], 0, 2 * math.pi)
+        cr.fill()
+    return False
+
+def tick():
+    for f in flakes:
+        f["y"] += f["vy"]
+        f["phase"] += f["freq"]
+        f["x"] += math.sin(f["phase"]) * f["amp"]
+
+        if f["y"] > height + 5:
+            f["y"] = -5
+            f["x"] = random.uniform(0, width)
+        if f["x"] < -5:
+            f["x"] = width + 5
+        elif f["x"] > width + 5:
+            f["x"] = -5
+
+    win.queue_draw()
+    return True
+
+win.connect("draw", on_draw)
+GLib.timeout_add(40, tick)
+win.show_all()
+GLib.timeout_add(300, lambda: set_x11_click_through(win))
+Gtk.main()

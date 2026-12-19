@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+import gi, signal, math, cairo, ctypes
+gi.require_version('Gtk', '3.0')
+gi.require_version('GdkX11', '3.0')
+from gi.repository import Gtk, Gdk, GdkX11, GLib
+
+signal.signal(signal.SIGINT, signal.SIG_DFL)
+
+x11 = ctypes.cdll.LoadLibrary("libX11.so.6")
+xfixes = ctypes.cdll.LoadLibrary("libXfixes.so.3")
+x11.XOpenDisplay.restype = ctypes.c_void_p
+xfixes.XFixesCreateRegion.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int]
+xfixes.XFixesCreateRegion.restype = ctypes.c_ulong
+xfixes.XFixesSetWindowShapeRegion.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_ulong]
+xfixes.XFixesDestroyRegion.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
+
+def set_x11_click_through(gtk_window):
+    gdk_win = gtk_window.get_window()
+    if not gdk_win:
+        return False
+    xid = gdk_win.get_xid()
+    dpy = x11.XOpenDisplay(None)
+    if dpy and xid:
+        region = xfixes.XFixesCreateRegion(dpy, None, 0)
+        xfixes.XFixesSetWindowShapeRegion(dpy, xid, 2, 0, 0, region)
+        xfixes.XFixesDestroyRegion(dpy, region)
+        x11.XFlush(dpy)
+        x11.XCloseDisplay(dpy)
+    return False
+
+win = Gtk.Window()
+win.set_decorated(False)
+win.set_keep_above(True)
+win.set_accept_focus(False)
+win.set_skip_taskbar_hint(True)
+win.set_skip_pager_hint(True)
+win.set_app_paintable(True)
+win.set_type_hint(Gdk.WindowTypeHint.UTILITY)
+
+screen = win.get_screen()
+visual = screen.get_rgba_visual()
+if visual:
+    win.set_visual(visual)
+
+display = Gdk.Display.get_default()
+monitor = display.get_primary_monitor() or display.get_monitor(0)
+geom = monitor.get_geometry()
+width = geom.width
+height = 55
+
+win.set_default_size(width, height)
+win.move(0, 0)
+win.connect("map-event", lambda w, e: set_x11_click_through(w))
+
+colors = [
+    (1.0, 0.15, 0.15), (0.15, 0.95, 0.25), (0.15, 0.55, 1.0),
+    (1.0, 0.85, 0.05), (0.95, 0.25, 1.0), (1.0, 0.45, 0.05)
+]
+step_counter = 0
+
+def on_draw(widget, cr):
+    global step_counter
+    cr.set_operator(cairo.OPERATOR_SOURCE)
+    cr.set_source_rgba(0, 0, 0, 0)
+    cr.paint()
+    cr.set_operator(cairo.OPERATOR_OVER)
+
+    cr.set_source_rgba(0.1, 0.22, 0.12, 0.9)
+    cr.set_line_width(2.5)
+    cr.move_to(0, 4)
+    for x in range(0, width + 16, 16):
+        sag = 10 * abs(math.sin(x * math.pi / 160.0))
+        cr.line_to(x, 4 + sag)
+    cr.stroke()
+
+    mode = (step_counter // 14) % 2
+    for idx, x in enumerate(range(28, width - 10, 56)):
+        sag = 10 * abs(math.sin(x * math.pi / 160.0))
+        y = 4 + sag
+        r, g, b = colors[idx % len(colors)]
+        is_on = ((idx % 2) == (step_counter % 2)) if mode == 0 else (((idx - step_counter) % 4) in (0, 1))
+
+        cr.set_source_rgba(0.15, 0.15, 0.15, 0.95)
+        cr.rectangle(x - 3, y, 6, 6)
+        cr.fill()
+
+        if is_on:
+            grad = cairo.RadialGradient(x, y + 14, 1, x, y + 14, 24)
+            grad.add_color_stop_rgba(0, r, g, b, 0.85)
+            grad.add_color_stop_rgba(1, r, g, b, 0)
+            cr.set_source(grad)
+            cr.arc(x, y + 14, 24, 0, 2 * math.pi)
+            cr.fill()
+            cr.set_source_rgba(min(1.0, r + 0.4), min(1.0, g + 0.4), min(1.0, b + 0.4), 1.0)
+        else:
+            cr.set_source_rgba(r * 0.35, g * 0.35, b * 0.35, 0.55)
+
+        cr.save()
+        cr.translate(x, y + 13)
+        cr.scale(0.65, 1.15)
+        cr.arc(0, 0, 7, 0, 2 * math.pi)
+        cr.restore()
+        cr.fill()
+    return False
+
+def tick():
+    global step_counter
+    step_counter += 1
+    win.queue_draw()
+    return True
+
+win.connect("draw", on_draw)
+GLib.timeout_add(360, tick)
+win.show_all()
+GLib.timeout_add(300, lambda: set_x11_click_through(win))
+Gtk.main()

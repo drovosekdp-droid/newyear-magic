@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.6
+Type=Application
+Name=Новорічна Магія
+Comment=Увімкнути або вимкнути ялинку, легкий сніг та гірлянду
+Exec=/usr/local/bin/newyear-toggle
+Icon=/usr/share/newyear-magic/elka.gif
+Terminal=false
+Categories=Utility;
