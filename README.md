@@ -1,130 +1,142 @@
 # 🎄 Новорічна Магія / New Year Magic (`newyear-magic`)
+## 📸 Скріншоти / Screenshots / Скриншоты
 
 ![Version](https://img.shields.io/badge/version-1.6-brightgreen)
 ![Platform](https://img.shields.io/badge/platform-Linux%20(Debian%20%7C%20Ubuntu%20%7C%20Mint)-blue)
 ![Python](https://img.shields.io/badge/python-3.x-yellow)
 ![GTK](https://img.shields.io/badge/GTK-3.0-orange)
 
-**Мова / Language / Язык:** [🇺🇦 Українська](#-українська) | [🇬🇧 English](#-english) | [🇷🇺 Русский](#-русский)
+
+🌐 **Мова / Language / Язык:** [🇺🇦 Українська](#-українська) • [🇬🇧 English](#-english) • [🇷🇺 Русский](#-русский)
 
 ---
 
-## 📸 Скріншоти / Screenshots / Скриншоты
+## 📸 Скріншоти / Screenshots
 
-| Робочий стіл / Desktop / Рабочий стол | Повноекранне відео / Fullscreen Video / Полноэкранное видео |
-| :---: | :---: |
-| <img width="2558" height="1360" alt="fullscreen" src="https://github.com/user-attachments/assets/3b859b60-c2ef-4a4e-ac15-445443d326b1" /> | <img width="2560" height="1440" alt="desktop" src="https://github.com/user-attachments/assets/7c8da1ce-d63b-410d-ab8a-83d9a57b4b9f" /> |
+<table>
+  <tr>
+    <th align="center">Панель керування / Control Panel / Панель управления</th>
+    <th align="center">Музичний плеєр / Music Player / Музыкальный плеер</th>
+    <th align="center">Опівнічний салют / Midnight Fireworks / Полночный салют</th>
+    <th align="center">Опівнічний салют / Fireworks / Салют</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="https://github.com/user-attachments/assets/abd29ec0-fd93-4524-8eb7-642730247cd7" width="230" alt="Panel"></td>
+    <td align="center"><img src="https://github.com/user-attachments/assets/5ce6fb06-e58d-40a5-a506-7258b33cb018" width="230" alt="Music"></td>
+    <td align="center"><img src="https://github.com/user-attachments/assets/1c6dd21d-6ffd-4042-be39-020551f25df5" width="230" alt="Fireworks"></td>
+    <td align="center"><img src="https://github.com/user-attachments/assets/d7b701de-01e0-4f8b-89d2-417a4720e0f3" 
+width="230" alt="Fireworks"></td>
+  </tr>
+</table>
+| *Налаштування та вибір ялинки* | *Вбудований святковий плейлист* | *Святковий феєрверк на екрані* |
 
 ---
 
 ## 🇺🇦 Українська
 
-Легкий десктопний застосунок-оверлей для Linux (Linux Mint / Ubuntu / Debian), оформлений у вигляді `.deb`-пакета. Програма накладає святкову анімацію поверх усіх відкритих вікон та повноекранного відео, не заважаючи повсякденній роботі.
+**NewYear Magic** — це святковий додаток для створення новорічної атмосфери на вашому робочому столі (Linux). Версія **2.5** додає нові візуальні ефекти, розширену кастомізацію ялинок та зручне керування із системного трею.
 
-### ✨ Можливості
-* **Перетягувана ялинка (`newyear-tree`).** Анімована GIF-ялинка на прозорому фоні. Її можна вільно перетягувати мишею у будь-яке місце екрана — програма автоматично зберігає координати у файл `~/.newyear_tree_pos.json` та відновлює їх під час наступного запуску.
-* **Ретро-гірлянда (`newyear-garland`).** Векторна гірлянда на базі бібліотеки Cairo вздовж верхнього краю екрана. Має провислий дріт, цоколі та 6 кольорів лампочок із м'яким радіальним світінням. Автоматично чергує 2 режими мерехтіння.
-* **Легкий снігопад (`newyear-snow`).** 85 сніжинок різного розміру, прозорості та швидкості падіння з плавним синусоїдальним похитуванням.
-* **Прозорість для кліків (Click-through).** Завдяки X11 (`libXfixes`) сніг та гірлянда не перехоплюють натискання миші — усі вікна, кнопки та ярлики під ними залишаються повністю клікабельними.
-* **Робота поверх повноекранного відео.** Скрипт автоматично вимикає перенаправлення повноекранних вікон у віконному менеджері Muffin, щоб ефекти не зникали під час перегляду фільмів чи YouTube на весь екран.
+### ✨ Що нового у версії 2.5
 
-### 🛠 Встановлення
+* 🎆 **Опівнічний салют (Midnight Fireworks):** Автоматичний святковий феєрверк на екрані опівночі (або запуск за вимогою).
+* 🌲 **Вибір ялинок (9 варіантів):** Дев'ять унікальних дизайнів святкових дерев на будь-який смак — від класичних до стилізованих.
+* 💡 **Гірлянди:** Налаштування режимів світіння, кольорів та анімації вогників.
+* ❄️ **Снігопад:** Реалістичний сніг поверх усіх вікон із можливістю регулювання інтенсивності.
+* 🖥️ **Системний трей:** Швидкий доступ до всіх налаштувань, перемикання режимів та керування музикою прямо з панелі завдань.
 
-#### Варіант 1: Встановлення готового `.deb`-пакета
-Завантажте файл `newyear-magic_1.6_all.deb` зі сторінки [Releases](../../releases) та виконайте в терміналі (усі залежності `python3`, `python3-gi`, `gir1.2-gtk-3.0` підтягнуться автоматично):
+### 📦 Встановлення (Linux / .deb)
 
-```bash
-sudo apt install ./newyear-magic_1.6_all.deb
-```
+1. Завантажте останній файл `newyear-magic_2.5_all.deb` зі сторінки [Releases](https://github.com).
+2. Відкрийте термінал у папці із завантаженим файлом та виконайте команду:
+   ```bash
+   sudo apt install ./newyear-magic_2.5_all.deb
+   ```
+3. Запустіть програму з меню додатків або через термінал:
+   ```bash
+   newyear-magic
+   ```
 
-#### Варіант 2: Збірка пакета з вихідного коду
-```bash
-git clone https://github.com/drovosekdp-droid/newyear-magic.git
-cd newyear-magic
-chmod +x build.sh
-./build.sh
-sudo apt install ./newyear-magic_1.6_all.deb
-```
+### 👥 Автори та співавторство
 
-### 🚀 Використання та видалення
-* **Увімкнути / Вимкнути:** знайдіть у головному меню системи ярлик **«Новорічна Магія»** (*Стандартні / Utilities*) або виконайте в терміналі `newyear-toggle`. Повторний запуск вимикає всі ефекти.
-* **Видалення:**
-  ```bash
-  sudo apt remove newyear-magic
-  ```
+Проєкт створено у співпраці:
+* **Sasha** ([drovosekdp-droid](https://github.com)) — ідея, розробка, дизайн та архітектура проєкту.
+* **Google AI Assistant** — співавторство, допомога з кодом, оптимізація функцій v2.5 та локалізація.
+
+### 📄 Ліцензія
+
+Copyright © 2026 **Sasha (drovosekdp-droid)** & **Google AI Assistant**.  
+Цей проєкт розповсюджується за ліцензією **MIT**. Детальніше дивіться у файлі [LICENSE](LICENSE).
 
 ---
 
 ## 🇬🇧 English
 
-A lightweight desktop overlay application for Linux (Linux Mint / Ubuntu / Debian), packaged as a `.deb` file. It renders festive holiday effects on top of all open windows and fullscreen videos without interfering with your workflow.
+**NewYear Magic** is a festive desktop application designed to bring the New Year spirit right to your Linux screen. Version **2.5** introduces new visual effects, expanded Christmas tree customization, and convenient system tray controls.
 
-### ✨ Features
-* **Draggable Christmas Tree (`newyear-tree`).** An animated transparent GIF tree that you can drag anywhere on your screen. Its position is automatically saved to `~/.newyear_tree_pos.json` and restored on the next launch.
-* **Retro Garland (`newyear-garland`).** A vector string of lights drawn with Cairo along the top edge of the monitor. Features a sagging wire, bulb sockets, and 6 colors with a soft radial glow, automatically switching between 2 blinking modes.
-* **Gentle Snowfall (`newyear-snow`).** Renders 85 snowflakes of varying sizes, opacity, and falling speeds with smooth sinusoidal swaying.
-* **Click-Through Overlay.** Using X11 (`libXfixes`), the snow and garland windows ignore mouse input, allowing you to click desktop icons, browser tabs, and video player controls right through the animation.
-* **Fullscreen Video Support.** Automatically disables fullscreen window unredirection in the Muffin window manager so the holiday effects stay visible while watching movies or YouTube in fullscreen.
+### ✨ What's New in v2.5
 
-### 🛠 Installation
+* 🎆 **Midnight Fireworks:** Automatic festive fireworks display on your screen at midnight (or triggered on demand).
+* 🌲 **Christmas Tree Selection (9 Variants):** Nine unique holiday tree designs to suit any taste — from classic to stylized.
+* 💡 **Garlands:** Customizable lighting modes, colors, and twinkling animations.
+* ❄️ **Snowfall:** Realistic snow falling over all windows with adjustable intensity.
+* 🖥️ **System Tray:** Quick access to all settings, mode switching, and music controls directly from your taskbar.
 
-#### Option 1: Install the pre-built `.deb` package
-Download `newyear-magic_1.6_all.deb` from the [Releases](../../releases) page and run (all dependencies `python3`, `python3-gi`, and `gir1.2-gtk-3.0` will be installed automatically):
+### 📦 Installation (Linux / .deb)
 
-```bash
-sudo apt install ./newyear-magic_1.6_all.deb
-```
+1. Download the latest `newyear-magic_2.5_all.deb` file from the [Releases](https://github.com) page.
+2. Open a terminal in the download folder and run:
+   ```bash
+   sudo apt install ./newyear-magic_2.5_all.deb
+   ```
+3. Launch the app from your applications menu or via terminal:
+   ```bash
+   newyear-magic
+   ```
 
-#### Option 2: Build from source
-```bash
-git clone https://github.com/drovosekdp-droid/newyear-magic.git
-cd newyear-magic
-chmod +x build.sh
-./build.sh
-sudo apt install ./newyear-magic_1.6_all.deb
-```
+### 👥 Authors & Co-authorship
 
-### 🚀 Usage & Uninstallation
-* **Toggle On / Off:** Launch **«Новорічна Магія»** from your Application Menu (*Utilities*) or run `newyear-toggle` in the terminal. Running it again turns all effects off.
-* **Uninstall:**
-  ```bash
-  sudo apt remove newyear-magic
-  ```
+Created in collaboration by:
+* **Sasha** ([drovosekdp-droid](https://github.com)) — concept, development, design, and project architecture.
+* **Google AI Assistant** — co-authorship, coding assistance, v2.5 feature optimization, and localization.
+
+### 📄 License
+
+Copyright © 2026 **Sasha (drovosekdp-droid)** & **Google AI Assistant**.  
+This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
 
 ---
 
 ## 🇷🇺 Русский
 
-Лёгкое десктопное приложение-оверлей для Linux (Linux Mint / Ubuntu / Debian), оформленное в виде `.deb`-пакета. Программа накладывает праздничную анимацию поверх всех открытых окон и полноэкранного видео, не мешая повседневной работе.
+**NewYear Magic** — это праздничное приложение для создания новогодней атмосферы на вашем рабочем столе (Linux). Версия **2.5** добавляет новые визуальные эффекты, расширенную кастомизацию ёлок и удобное управление из системного трея.
 
-### ✨ Возможности
-* **Перетаскиваемая ёлочка (`newyear-tree`).** Анимированная GIF-ёлка на прозрачном фоне. Её можно свободно перетаскивать мышью в любое место экрана — программа автоматически сохраняет координаты в файл `~/.newyear_tree_pos.json` и восстанавливает их при следующем запуске.
-* **Ретро-гирлянда (`newyear-garland`).** Векторная гирлянда на базе библиотеки Cairo вдоль верхнего края экрана. Имеет провисающий провод, цоколи и 6 цветов лампочек с мягким радиальным свечением. Автоматически чередует 2 режима мерцания.
-* **Лёгкий снегопад (`newyear-snow`).** Отрисовывает 85 снежинок разного размера, прозрачности и скорости падения с плавным синусоидальным покачиванием.
-* **Прозрачность для кликов (Click-through).** Благодаря X11 (`libXfixes`) снег и гирлянда не перехватывают нажатия мыши — все окна, кнопки и ярлыки под ними остаются полностью кликабельными.
-* **Работа поверх полноэкранного видео.** Скрипт автоматически отключает перенаправление полноэкранных окон в оконном менеджере Muffin, чтобы эффекты не пропадали при просмотре фильмов или YouTube на весь экран.
+### ✨ Что нового в версии 2.5
 
-### 🛠 Установка
+* 🎆 **Полночный салют (Midnight Fireworks):** Автоматический праздничный фейерверк на экране в полночь (или запуск по желанию).
+* 🌲 **Выбор ёлок (9 вариантов):** Девять уникальных дизайнов праздничных деревьев на любой вкус — от классических до стилизованных.
+* 💡 **Гирлянды:** Настройка режимов свечения, цветов и анимации огоньков.
+* ❄️ **Снегопад:** Реалистичный снег поверх всех окон с возможностью регулировки интенсивности.
+* 🖥️ **Системный трей:** Быстрый доступ ко всем настройкам, переключению режимов и управлению музыкой прямо с панели задач.
 
-#### Вариант 1: Установка готового `.deb`-пакета
-Скачайте файл `newyear-magic_1.6_all.deb` со страницы [Releases](../../releases) и выполните в терминале (все зависимости `python3`, `python3-gi`, `gir1.2-gtk-3.0` подтянутся автоматически):
+### 📦 Установка (Linux / .deb)
 
-```bash
-sudo apt install ./newyear-magic_1.6_all.deb
-```
+1. Скачайте актуальный файл `newyear-magic_2.5_all.deb` со страницы [Releases](https://github.com).
+2. Откройте терминал в папке со скачанным файлом и выполните команду:
+   ```bash
+   sudo apt install ./newyear-magic_2.5_all.deb
+   ```
+3. Запустите программу из меню приложений или через терминал:
+   ```bash
+   newyear-magic
+   ```
 
-#### Вариант 2: Сборка пакета из исходного кода
-```bash
-git clone https://github.com/drovosekdp-droid/newyear-magic.git
-cd newyear-magic
-chmod +x build.sh
-./build.sh
-sudo apt install ./newyear-magic_1.6_all.deb
-```
+### 👥 Авторы и соавторство
 
-### 🚀 Использование и удаление
-* **Включить / Выключить:** найдите в главном меню системы ярлык **«Новорічна Магія»** (*Стандартные / Utilities*) или выполните в терминале `newyear-toggle`. Повторный запуск выключает все эффекты.
-* **Удаление:**
-  ```bash
-  sudo apt remove newyear-magic
-  ```
+Проект создан в сотрудничестве:
+* **Sasha** ([drovosekdp-droid](https://github.com)) — идея, разработка, дизайн и архитектура проекта.
+* **Google AI Assistant** — соавторство, помощь с кодом, оптимизация функций v2.5 и локализация.
+
+### 📄 Лицензия
+
+Copyright © 2026 **Sasha (drovosekdp-droid)** & **Google AI Assistant**.  
+Этот проект распространяется под лицензией **MIT**. Подробнее смотрите в файле [LICENSE](LICENSE).
