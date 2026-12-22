@@ -1,7 +1,7 @@
 # 🎄 Новорічна Магія / New Year Magic (`newyear-magic`)
 ## 📸 Скріншоти / Screenshots / Скриншоты
 
-![Version](https://img.shields.io/badge/version-1.6-brightgreen)
+![Version](https://img.shields.io/badge/version-2.5-brightgreen)
 ![Platform](https://img.shields.io/badge/platform-Linux%20(Debian%20%7C%20Ubuntu%20%7C%20Mint)-blue)
 ![Python](https://img.shields.io/badge/python-3.x-yellow)
 ![GTK](https://img.shields.io/badge/GTK-3.0-orange)

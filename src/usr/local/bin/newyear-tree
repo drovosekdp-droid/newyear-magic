@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+import sys, os, json, signal
+sys.path.insert(0, "/usr/share/newyear-magic")
+import nym_config, gi
+gi.require_version('Gtk', '3.0')
+from gi.repository import Gtk, Gdk, GdkPixbuf, GLib
+
+signal.signal(signal.SIGINT, signal.SIG_DFL)
+cfg = nym_config.load_config()
+gif_path = cfg.get("tree_file", "/usr/share/newyear-magic/elka.gif")
+if not os.path.exists(gif_path):
+    trees = nym_config.list_trees()
+    gif_path = trees[0][1] if trees else "/usr/share/newyear-magic/elka.gif"
+
+pos_file = os.path.expanduser("~/.newyear_tree_pos.json")
+anim = GdkPixbuf.PixbufAnimation.new_from_file(gif_path)
+
+display = Gdk.Display.get_default()
+monitor = display.get_primary_monitor() or display.get_monitor(0)
+geom = monitor.get_geometry()
+scale = 0.5 * (geom.height / 768.0) * (cfg.get("tree_scale", 100) / 100.0)
+w = max(24, int(anim.get_width() * scale))
+h = max(24, int(anim.get_height() * scale))
+
+win = Gtk.Window()
+win.set_decorated(False)
+win.set_keep_above(True)
+win.set_skip_taskbar_hint(True)
+win.set_skip_pager_hint(True)
+win.set_app_paintable(True)
+win.set_default_size(w, h)
+
+visual = win.get_screen().get_rgba_visual()
+if visual:
+    win.set_visual(visual)
+
+win.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
+def on_press(widget, event):
+    if event.button == 1:
+        win.begin_move_drag(event.button, int(event.x_root), int(event.y_root), event.time)
+        return True
+    return False
+
+def on_conf(widget, event):
+    try:
+        with open(pos_file, "w") as f:
+            json.dump({"x": event.x, "y": event.y}, f)
+    except Exception:
+        pass
+    return False
+
+win.connect("button-press-event", on_press)
+win.connect("configure-event", on_conf)
+
+img = Gtk.Image()
+win.add(img)
+iter_anim = anim.get_iter(None)
+
+def update_frame():
+    iter_anim.advance(None)
+    scaled = iter_anim.get_pixbuf().scale_simple(w, h, GdkPixbuf.InterpType.BILINEAR)
+    img.set_from_pixbuf(scaled)
+    delay = iter_anim.get_delay_time()
+    if delay > 0:
+        GLib.timeout_add(delay, update_frame)
+    return False
+
+x, y = geom.width - w - 20, geom.height - h - 45
+if os.path.exists(pos_file):
+    try:
+        with open(pos_file, "r") as f:
+            d = json.load(f)
+            x = min(geom.width - w, max(0, d.get("x", x)))
+            y = min(geom.height - h, max(0, d.get("y", y)))
+    except Exception:
+        pass
+
+win.move(x, y)
+win.show_all()
+update_frame()
+Gtk.main()

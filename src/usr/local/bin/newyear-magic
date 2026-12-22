@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+import sys, os, subprocess, signal
+sys.path.insert(0, "/usr/share/newyear-magic")
+import nym_config, gi
+gi.require_version('Gtk', '3.0')
+from gi.repository import Gtk, Gdk
+
+signal.signal(signal.SIGINT, signal.SIG_DFL)
+
+class ControlPanel(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="Новогодняя магия")
+        self.cfg = nym_config.load_config()
+        self.trees = nym_config.list_trees()
+        self.set_default_size(315, 705)
+        self.set_resizable(False)
+        self.set_keep_above(True)
+        self.set_icon_from_file("/usr/share/pixmaps/newyear-magic.png")
+
+        disp = Gdk.Display.get_default()
+        mon = disp.get_primary_monitor() or disp.get_monitor(0)
+        geom = mon.get_geometry()
+        self.move(geom.width - 330, max(20, (geom.height - 715) // 2))
+
+        css = Gtk.CssProvider()
+        css.load_from_data(b"window{background-color:#26292e;color:#eceff4;} label{color:#eceff4;} menu{background-color:#2e3238;border:1px solid #4c566a;} menuitem{color:#eceff4;padding:4px 8px;} menuitem:hover{background-color:#3b4252;color:#ffffff;} .title-lbl{font-size:15px;font-weight:bold;} .sub-lbl{font-size:12px;color:#b0b7c3;} button.fire-btn{background:#3b4252;color:#ffd166;border:1px solid #5e81ac;border-radius:6px;padding:6px;font-weight:bold;} button.fire-btn:hover{background:#434c5e;}")
+        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+        vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        vbox.set_margin_top(14); vbox.set_margin_bottom(14); vbox.set_margin_start(20); vbox.set_margin_end(20)
+        self.add(vbox)
+
+        self.sw_master = self._add_switch_row(vbox, "Вкл/Выкл", self.cfg["master"], bold=True)
+        vbox.pack_start(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL), False, False, 2)
+        self.sw_tree = self._add_switch_row(vbox, "Ёлочка", self.cfg["tree"])
+        self.sw_garland = self._add_switch_row(vbox, "Гирлянда", self.cfg["garland"])
+        self.sw_snow = self._add_switch_row(vbox, "Снег", self.cfg["snow"])
+        self.sw_fireworks = self._add_switch_row(vbox, "Салют в 00:00 (01.01)", self.cfg.get("fireworks", True))
+
+        btn_test = Gtk.Button(label="🎆 Запустить салют сейчас")
+        btn_test.get_style_context().add_class("fire-btn")
+        btn_test.connect("clicked", self.launch_fireworks_now)
+        vbox.pack_start(btn_test, False, False, 2)
+
+        vbox.pack_start(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL), False, False, 3)
+
+        hdr = Gtk.Label(label="Настройки", xalign=0)
+        hdr.get_style_context().add_class("title-lbl")
+        vbox.pack_start(hdr, False, False, 1)
+
+        vbox.pack_start(self._sub_label("Мелодия салюта"), False, False, 0)
+        self.cb_music = Gtk.ComboBoxText()
+        for val, txt in [
+            ("avariya", "Дискотека Авария - Новогодняя"),
+            ("abba", "ABBA - Happy New Year"),
+            ("chimes", "Бой курантов")
+        ]:
+            self.cb_music.append(val, txt)
+        self.cb_music.set_active_id(self.cfg.get("fireworks_music", "avariya"))
+        self.cb_music.connect("changed", self.on_changed)
+        vbox.pack_start(self.cb_music, False, False, 0)
+
+        vbox.pack_start(self._sub_label("Выбор ёлочки"), False, False, 0)
+        self.cb_tree = Gtk.ComboBoxText()
+        act = 0
+        for idx, (name, path) in enumerate(self.trees):
+            self.cb_tree.append(path, name)
+            if path == self.cfg.get("tree_file"): act = idx
+        self.cb_tree.set_active(act)
+        self.cb_tree.connect("changed", self.on_changed)
+        vbox.pack_start(self.cb_tree, False, False, 0)
+
+        vbox.pack_start(self._sub_label("Размер ёлочки"), False, False, 0)
+        self.cb_scale = Gtk.ComboBoxText()
+        for val, txt in [("75", "Компактная (75%)"), ("100", "Стандартная (100%)"), ("125", "Крупная (125%)"), ("150", "Огромная (150%)")]:
+            self.cb_scale.append(val, txt)
+        self.cb_scale.set_active_id(str(self.cfg.get("tree_scale", 100)))
+        self.cb_scale.connect("changed", self.on_changed)
+        vbox.pack_start(self.cb_scale, False, False, 0)
+
+        vbox.pack_start(self._sub_label("Настройки снега"), False, False, 0)
+        self.cb_snow = Gtk.ComboBoxText()
+        for val, txt in [("20", "Лёгкий (20 снежинок)"), ("50", "Средний (50 снежинок)"), ("85", "Снегопад (85 снежинок)"), ("160", "Метель (160 снежинок)")]:
+            self.cb_snow.append(val, txt)
+        self.cb_snow.set_active_id(str(self.cfg.get("snow_count", 50)))
+        self.cb_snow.connect("changed", self.on_changed)
+        vbox.pack_start(self.cb_snow, False, False, 0)
+
+        vbox.pack_start(self._sub_label("Расположение гирлянды"), False, False, 0)
+        self.cb_garland = Gtk.ComboBoxText()
+        for val, txt in [("top", "Сверху горизонтально"), ("perimeter", "По периметру экрана")]:
+            self.cb_garland.append(val, txt)
+        self.cb_garland.set_active_id(self.cfg.get("garland_mode", "top"))
+        self.cb_garland.connect("changed", self.on_changed)
+        vbox.pack_start(self.cb_garland, False, False, 0)
+
+        vbox.pack_start(self._sub_label("Вид гирлянды"), False, False, 0)
+        self.cb_gstyle = Gtk.ComboBoxText()
+        for val, txt in [("bulbs", "Классические лампочки"), ("balls", "Новогодние шарики")]:
+            self.cb_gstyle.append(val, txt)
+        self.cb_gstyle.set_active_id(self.cfg.get("garland_style", "bulbs"))
+        self.cb_gstyle.connect("changed", self.on_changed)
+        vbox.pack_start(self.cb_gstyle, False, False, 0)
+
+        vbox.pack_start(self._sub_label("Скорость мигания"), False, False, 0)
+        self.cb_gspeed = Gtk.ComboBoxText()
+        for val, txt in [("1", "X1 (Обычная)"), ("2", "X2 (Быстрая)"), ("3", "X3 (Очень быстрая)")]:
+            self.cb_gspeed.append(val, txt)
+        self.cb_gspeed.set_active_id(str(self.cfg.get("garland_speed", 1)))
+        self.cb_gspeed.connect("changed", self.on_changed)
+        vbox.pack_start(self.cb_gspeed, False, False, 0)
+
+        self.tray = Gtk.StatusIcon()
+        self.tray.set_from_file("/usr/share/pixmaps/newyear-magic.png")
+        self.tray.set_tooltip_text("Новогодняя магия")
+        self.tray.connect("activate", self.toggle_window)
+        self.tray.connect("popup-menu", self.on_tray_menu)
+        self.connect("delete-event", self.on_hide_to_tray)
+        self.apply_effects()
+
+    def _sub_label(self, text):
+        lbl = Gtk.Label(label=text, xalign=0)
+        lbl.get_style_context().add_class("sub-lbl")
+        return lbl
+
+    def _add_switch_row(self, parent, text, state, bold=False):
+        hbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        lbl = Gtk.Label(label=text, xalign=0)
+        if bold: lbl.get_style_context().add_class("title-lbl")
+        sw = Gtk.Switch()
+        sw.set_active(state)
+        sw.connect("notify::active", self.on_changed)
+        hbox.pack_start(lbl, True, True, 0)
+        hbox.pack_end(sw, False, False, 0)
+        parent.pack_start(hbox, False, False, 0)
+        return sw
+
+    def stop_fireworks_only(self):
+        subprocess.run(["pkill", "-f", "/usr/local/bin/newyear-fireworks"], stderr=subprocess.DEVNULL)
+        subprocess.run(["pkill", "-f", "newyear-magic/music"], stderr=subprocess.DEVNULL)
+
+    def launch_fireworks_now(self, *args):
+        self.stop_fireworks_only()
+        subprocess.Popen(["/usr/local/bin/newyear-fireworks"])
+
+    def toggle_window(self, widget=None):
+        if self.get_visible():
+            self.hide()
+        else:
+            self.trees = nym_config.list_trees()
+            cur = self.cb_tree.get_active_id()
+            self.cb_tree.handler_block_by_func(self.on_changed)
+            self.cb_tree.remove_all()
+            for name, path in self.trees:
+                self.cb_tree.append(path, name)
+            self.cb_tree.set_active_id(cur)
+            self.cb_tree.handler_unblock_by_func(self.on_changed)
+            self.show_all()
+            self.present()
+
+    def on_hide_to_tray(self, widget, event):
+        self.hide()
+        return True
+
+    def on_tray_menu(self, icon, button, time):
+        menu = Gtk.Menu()
+        i1 = Gtk.MenuItem(label="Открыть настройки")
+        i1.connect("activate", lambda w: self.toggle_window())
+        i_fw = Gtk.MenuItem(label="🎆 Запустить салют")
+        i_fw.connect("activate", self.launch_fireworks_now)
+        i_stop = Gtk.MenuItem(label="⏹ Остановить салют")
+        i_stop.connect("activate", lambda w: self.stop_fireworks_only())
+        i2 = Gtk.MenuItem(label="Выход (выключить всё)")
+        i2.connect("activate", self.quit_all)
+        menu.append(i1); menu.append(i_fw); menu.append(i_stop); menu.append(i2)
+        menu.show_all()
+        menu.popup(None, None, None, None, button, time)
+
+    def on_changed(self, *args):
+        self.cfg["master"] = self.sw_master.get_active()
+        self.cfg["tree"] = self.sw_tree.get_active()
+        self.cfg["garland"] = self.sw_garland.get_active()
+        self.cfg["snow"] = self.sw_snow.get_active()
+        self.cfg["fireworks"] = self.sw_fireworks.get_active()
+        if self.cb_music.get_active_id(): self.cfg["fireworks_music"] = self.cb_music.get_active_id()
+        if self.cb_tree.get_active_id(): self.cfg["tree_file"] = self.cb_tree.get_active_id()
+        if self.cb_scale.get_active_id(): self.cfg["tree_scale"] = int(self.cb_scale.get_active_id())
+        if self.cb_snow.get_active_id(): self.cfg["snow_count"] = int(self.cb_snow.get_active_id())
+        if self.cb_garland.get_active_id(): self.cfg["garland_mode"] = self.cb_garland.get_active_id()
+        if self.cb_gstyle.get_active_id(): self.cfg["garland_style"] = self.cb_gstyle.get_active_id()
+        if self.cb_gspeed.get_active_id(): self.cfg["garland_speed"] = int(self.cb_gspeed.get_active_id())
+        nym_config.save_config(self.cfg)
+        self.apply_effects()
+
+    def apply_effects(self):
+        subprocess.run(["gsettings", "set", "org.cinnamon.muffin", "unredirect-fullscreen-windows", "false"], stderr=subprocess.DEVNULL)
+        for p in ("newyear-tree", "newyear-garland", "newyear-snow", "newyear-scheduler"):
+            subprocess.run(["pkill", "-f", f"/usr/local/bin/{p}"], stderr=subprocess.DEVNULL)
+        if not self.cfg["master"]:
+            self.stop_fireworks_only()
+            return
+        if self.cfg["tree"]: subprocess.Popen(["/usr/local/bin/newyear-tree"])
+        if self.cfg["garland"]: subprocess.Popen(["/usr/local/bin/newyear-garland"])
+        if self.cfg["snow"]: subprocess.Popen(["/usr/local/bin/newyear-snow"])
+        if self.cfg.get("fireworks", True): subprocess.Popen(["/usr/local/bin/newyear-scheduler"])
+
+    def quit_all(self, *args):
+        for p in ("newyear-tree", "newyear-garland", "newyear-snow", "newyear-scheduler"):
+            subprocess.run(["pkill", "-f", f"/usr/local/bin/{p}"], stderr=subprocess.DEVNULL)
+        self.stop_fireworks_only()
+        Gtk.main_quit()
+
+if __name__ == "__main__":
+    win = ControlPanel()
+    win.show_all()
+    Gtk.main()

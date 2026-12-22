@@ -1,0 +1,11 @@
+Package: newyear-magic
+Version: 2.5
+Section: utils
+Priority: optional
+Architecture: all
+Depends: python3, python3-gi, gir1.2-gtk-3.0, libx11-6, libxfixes3, mpg123, ffmpeg, pulseaudio-utils, x11-xserver-utils
+Maintainer: Sasha & Google AI Assistant <drovosekdp@github>
+Homepage: https://github.com
+Description: New Year Magic desktop effects with GTK3 control panel
+ Festive animated trees, vector garland, snow overlay and midnight fireworks
+ with sound FX and music. Co-authored by Sasha and Google AI Assistant (MIT).

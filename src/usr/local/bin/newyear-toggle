@@ -1,0 +1,9 @@
+#!/bin/bash
+if pgrep -f "/usr/local/bin/newyear-magic" > /dev/null; then
+    pkill -f "/usr/local/bin/newyear-magic"
+    pkill -f "/usr/local/bin/newyear-tree"
+    pkill -f "/usr/local/bin/newyear-garland"
+    pkill -f "/usr/local/bin/newyear-snow"
+else
+    nohup /usr/local/bin/newyear-magic >/dev/null 2>&1 &
+fi

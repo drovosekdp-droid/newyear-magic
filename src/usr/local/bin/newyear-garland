@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+import sys, signal, math, cairo, ctypes
+sys.path.insert(0, "/usr/share/newyear-magic")
+import nym_config, gi
+gi.require_version('Gtk', '3.0')
+gi.require_version('GdkX11', '3.0')
+from gi.repository import Gtk, Gdk, GdkX11, GLib
+
+signal.signal(signal.SIGINT, signal.SIG_DFL)
+cfg = nym_config.load_config()
+g_mode = cfg.get("garland_mode", "top")
+g_style = cfg.get("garland_style", "bulbs")
+g_speed = max(1, min(3, int(cfg.get("garland_speed", 1))))
+
+x11 = ctypes.cdll.LoadLibrary("libX11.so.6")
+xfixes = ctypes.cdll.LoadLibrary("libXfixes.so.3")
+x11.XOpenDisplay.restype = ctypes.c_void_p
+xfixes.XFixesCreateRegion.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int]
+xfixes.XFixesCreateRegion.restype = ctypes.c_ulong
+xfixes.XFixesSetWindowShapeRegion.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_ulong]
+xfixes.XFixesDestroyRegion.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
+
+def set_click_through(gtk_win):
+    gdk_win = gtk_win.get_window()
+    if not gdk_win: return False
+    xid = gdk_win.get_xid()
+    dpy = x11.XOpenDisplay(None)
+    if dpy and xid:
+        reg = xfixes.XFixesCreateRegion(dpy, None, 0)
+        xfixes.XFixesSetWindowShapeRegion(dpy, xid, 2, 0, 0, reg)
+        xfixes.XFixesDestroyRegion(dpy, reg)
+        x11.XFlush(dpy)
+        x11.XCloseDisplay(dpy)
+    return False
+
+disp = Gdk.Display.get_default()
+mon = disp.get_primary_monitor() or disp.get_monitor(0)
+geom = mon.get_geometry()
+width = geom.width
+scale = geom.height / 768.0
+height = geom.height if g_mode == "perimeter" else int(64 * scale)
+
+win = Gtk.Window()
+win.set_decorated(False)
+win.set_keep_above(True)
+win.set_accept_focus(False)
+win.set_skip_taskbar_hint(True)
+win.set_skip_pager_hint(True)
+win.set_app_paintable(True)
+win.set_type_hint(Gdk.WindowTypeHint.UTILITY)
+vis = win.get_screen().get_rgba_visual()
+if vis: win.set_visual(vis)
+
+win.set_default_size(width, height)
+win.move(0, 0)
+win.connect("map-event", lambda w, e: set_click_through(w))
+
+colors = [(1.0, 0.15, 0.15), (0.15, 0.95, 0.25), (0.15, 0.55, 1.0),
+          (1.0, 0.85, 0.05), (0.95, 0.25, 1.0), (1.0, 0.45, 0.05)]
+step_counter = 0
+
+def draw_item(cr, x, y, idx, angle=0.0):
+    r, g, b = colors[idx % len(colors)]
+    mode = (step_counter // 14) % 2
+    is_on = ((idx % 2) == (step_counter % 2)) if mode == 0 else (((idx - step_counter) % 4) in (0, 1))
+    cr.save()
+    cr.translate(x, y)
+    cr.rotate(angle)
+    cr.set_source_rgba(0.25, 0.25, 0.28, 0.95)
+    cr.rectangle(-3 * scale, 0, 6 * scale, 5 * scale)
+    cr.fill()
+
+    cy = 14 * scale if g_style == "balls" else 13 * scale
+    glow_r = 26 * scale if g_style == "balls" else 24 * scale
+
+    if is_on:
+        grad = cairo.RadialGradient(0, cy, 1, 0, cy, glow_r)
+        grad.add_color_stop_rgba(0, r, g, b, 0.85)
+        grad.add_color_stop_rgba(1, r, g, b, 0)
+        cr.set_source(grad)
+        cr.arc(0, cy, glow_r, 0, 2 * math.pi)
+        cr.fill()
+        cr.set_source_rgba(min(1.0, r + 0.35), min(1.0, g + 0.35), min(1.0, b + 0.35), 1.0)
+    else:
+        cr.set_source_rgba(r * 0.4, g * 0.4, b * 0.4, 0.65)
+
+    if g_style == "balls":
+        rad = 9.5 * scale
+        cr.arc(0, cy, rad, 0, 2 * math.pi)
+        cr.fill()
+        cr.set_source_rgba(1.0, 1.0, 1.0, 0.55 if is_on else 0.25)
+        cr.arc(-rad * 0.32, cy - rad * 0.32, rad * 0.28, 0, 2 * math.pi)
+        cr.fill()
+    else:
+        cr.save()
+        cr.translate(0, cy)
+        cr.scale(0.65 * scale, 1.15 * scale)
+        cr.arc(0, 0, 7, 0, 2 * math.pi)
+        cr.restore()
+        cr.fill()
+    cr.restore()
+
+def on_draw(widget, cr):
+    cr.set_operator(cairo.OPERATOR_SOURCE)
+    cr.set_source_rgba(0, 0, 0, 0)
+    cr.paint()
+    cr.set_operator(cairo.OPERATOR_OVER)
+    step, sag_amp, period = int(56 * scale), 10 * scale, 160.0 * scale
+    cr.set_source_rgba(0.1, 0.22, 0.12, 0.9)
+    cr.set_line_width(2.5 * scale)
+    cr.move_to(0, 4 * scale)
+    for x in range(0, width + 16, 16):
+        cr.line_to(x, 4 * scale + sag_amp * abs(math.sin(x * math.pi / period)))
+    cr.stroke()
+    idx = 0
+    for x in range(int(28 * scale), width - 10, step):
+        draw_item(cr, x, 4 * scale + sag_amp * abs(math.sin(x * math.pi / period)), idx, 0.0)
+        idx += 1
+    if g_mode == "perimeter":
+        for side_x, sign, ang in [(4 * scale, 1, -math.pi / 2), (width - 4 * scale, -1, math.pi / 2)]:
+            cr.set_source_rgba(0.1, 0.22, 0.12, 0.9)
+            cr.move_to(side_x, 0)
+            for y in range(0, height - int(40 * scale), 16):
+                cr.line_to(side_x + sign * sag_amp * abs(math.sin(y * math.pi / period)), y)
+            cr.stroke()
+            for y in range(int(50 * scale), height - int(55 * scale), step):
+                draw_item(cr, side_x + sign * sag_amp * abs(math.sin(y * math.pi / period)), y, idx, ang)
+                idx += 1
+    return False
+
+def tick():
+    global step_counter
+    step_counter += 1
+    win.queue_draw()
+    return True
+
+win.connect("draw", on_draw)
+GLib.timeout_add(int(420 / g_speed), tick)
+win.show_all()
+GLib.timeout_add(300, lambda: set_click_through(win))
+Gtk.main()

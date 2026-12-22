@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+import time, datetime, subprocess, signal
+
+signal.signal(signal.SIGINT, signal.SIG_DFL)
+TRIGGERED_YEAR = None
+
+while True:
+    now = datetime.datetime.now()
+    if now.month == 1 and now.day == 1 and now.hour == 0 and now.minute == 0 and now.second < 10:
+        if TRIGGERED_YEAR != now.year:
+            TRIGGERED_YEAR = now.year
+            subprocess.Popen(["/usr/local/bin/newyear-fireworks"])
+    time.sleep(0.5)

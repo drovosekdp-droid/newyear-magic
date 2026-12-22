@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Новогодняя магия
+Comment=Праздничная ёлка, гирлянда и снег на рабочем столе
+Exec=/usr/local/bin/newyear-magic
+Icon=newyear-magic
+Terminal=false
+Type=Application
+Categories=Utility;Amusement;
