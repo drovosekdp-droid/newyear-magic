@@ -12,7 +12,7 @@
 
 ---
 
-### 📸 Скріншоти / Screenshots / Скриншоты
+# / Screenshots / Скриншоты
 
 <table>
   <tr>
