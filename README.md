@@ -3,7 +3,7 @@
 # 🎄 Новорічна Магія / New Year Magic (`newyear-magic`)
 ## 📸 Скріншоти / Screenshots / Скриншоты
 
-![Version](https://img.shields.io/badge/version-2.5-brightgreen)
+![Version](https://img.shields.io/badge/version-2.6-brightgreen)
 ![Platform](https://img.shields.io/badge/platform-Linux%20(Debian%20%7C%20Ubuntu%20%7C%20Mint)-blue)
 ![Python](https://img.shields.io/badge/python-3.x-yellow)
 ![GTK](https://img.shields.io/badge/GTK-3.0-orange)
@@ -51,10 +51,10 @@
 ### 📥 Встановлення та запуск
 
 #### 🐧 Linux (Ubuntu / Linux Mint / Debian)
-1. Завантажте **`newyear-magic_2.5_all.deb`** зі сторінки [Releases](https://github.com).
+1. Завантажте **`newyear-magic_2.6_all.deb`** зі сторінки [Releases](https://github.com).
 2. Встановіть пакет командою в терміналі (усі залежності підтягнуться автоматично):
    ```bash
-   sudo apt update && sudo apt install -y ./newyear-magic_2.5_all.deb
+   sudo apt update && sudo apt install -y ./newyear-magic_2.6_all.deb
    ```
 3. Запустіть **«Новогодняя магия»** з меню програм або з терміналу (`newyear-magic &`).
 
@@ -78,10 +78,10 @@
 ### 📥 Installation & Usage
 
 #### 🐧 Linux (Ubuntu / Linux Mint / Debian)
-1. Download **`newyear-magic_2.5_all.deb`** from [Releases](https://github.com).
+1. Download **`newyear-magic_2.6_all.deb`** from [Releases](https://github.com).
 2. Install via terminal:
    ```bash
-   sudo apt update && sudo apt install -y ./newyear-magic_2.5_all.deb
+   sudo apt update && sudo apt install -y ./newyear-magic_2.6_all.deb
    ```
 3. Launch **NewYear Magic** from your Applications menu or via terminal (`newyear-magic &`).
 
@@ -105,10 +105,10 @@
 ### 📥 Установка и запуск
 
 #### 🐧 Linux (Ubuntu / Linux Mint / Debian)
-1. Скачайте **`newyear-magic_2.5_all.deb`** со страницы [Releases](https://github.com).
+1. Скачайте **`newyear-magic_2.6_all.deb`** со страницы [Releases](https://github.com).
 2. Установите пакет в терминале (все зависимости установятся автоматически):
    ```bash
-   sudo apt update && sudo apt install -y ./newyear-magic_2.5_all.deb
+   sudo apt update && sudo apt install -y ./newyear-magic_2.6_all.deb
    ```
 3. Запустите **«Новогодняя магия»** из меню приложений или из терминала (`newyear-magic &`).
 
