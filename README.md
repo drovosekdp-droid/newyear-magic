@@ -1,7 +1,6 @@
 # 🎄 NewYear Magic / Новорічна Магія / Новогодняя Магия
 
-# 🎄 Новорічна Магія / New Year Magic (`newyear-magic`)
-## 📸 Скріншоти / Screenshots / Скриншоты
+ / Screenshots / Скриншоты
 
 ![Version](https://img.shields.io/badge/version-2.6-brightgreen)
 ![Platform](https://img.shields.io/badge/platform-Linux%20(Debian%20%7C%20Ubuntu%20%7C%20Mint)-blue)
@@ -23,7 +22,7 @@
     <th align="center">Опівнічний салют / Fireworks / Салют</th>
     <th align="center">W 10 / 11 Панель керування / Control Panel / Панель управления</th>
     <th align="center">W 10 / 11 Музичний плеєр / Music Player / Музыкальный плеер</th>
-	<th align="center">W 10/11 Опівнічний салют / Fireworks / Салют)</th>
+	<th align="center">W 10/11 Опівнічний салют / Fireworks / Салют</th>
   </tr>
   <tr>
     <td align="center"><img src="https://github.com/user-attachments/assets/abd29ec0-fd93-4524-8eb7-642730247cd7" width="190" alt="Panel"></td>
