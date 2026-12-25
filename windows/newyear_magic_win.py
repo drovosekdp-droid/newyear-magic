@@ -1,4 +1,4 @@
-import os, sys, json, glob, time, math, random, datetime, threading, ctypes, subprocess
+import os, sys, winreg, json, glob, time, math, random, datetime, threading, ctypes, subprocess
 import tkinter as tk
 from tkinter import messagebox
 from PIL import Image, ImageTk, ImageSequence
@@ -67,6 +67,34 @@ def set_win_style(tk_win, click_through=True):
     flags = WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW
     if click_through: flags |= WS_EX_TRANSPARENT
     user32.SetWindowLongW(hwnd, GWL_EXSTYLE, style | flags)
+
+RUN_REG_PATH = r"Software\Microsoft\Windows\CurrentVersion\Run"
+
+def get_autostart():
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_REG_PATH, 0, winreg.KEY_READ) as k:
+            winreg.QueryValueEx(k, "NewYearMagic")
+            return True
+    except Exception:
+        lnk = os.path.join(os.environ.get("APPDATA", ""), "Microsoft", "Windows", "Start Menu", "Programs", "Startup", "Новогодняя магия.lnk")
+        return os.path.exists(lnk)
+
+def set_autostart(enable):
+    exe_path = sys.executable if getattr(sys, "frozen", False) else os.path.abspath(__file__)
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_REG_PATH, 0, winreg.KEY_SET_VALUE) as k:
+            if enable:
+                winreg.SetValueEx(k, "NewYearMagic", 0, winreg.REG_SZ, f'"{exe_path}"')
+            else:
+                try: winreg.DeleteValue(k, "NewYearMagic")
+                except FileNotFoundError: pass
+    except Exception: pass
+    if not enable:
+        lnk = os.path.join(os.environ.get("APPDATA", ""), "Microsoft", "Windows", "Start Menu", "Programs", "Startup", "Новогодняя магия.lnk")
+        if os.path.exists(lnk):
+            try: os.remove(lnk)
+            except Exception: pass
+
 class NewYearApp:
     def __init__(self):
         self.cfg = load_config()
@@ -87,7 +115,7 @@ class NewYearApp:
 
         sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
         self.W, self.H = sw, sh
-        self.root.geometry(f'345x665+{sw - 365}+12')
+        self.root.geometry(f'345x695+{sw - 365}+12')
 
         self.TRANSP_COLOR = '#010203'
         self.overlay = tk.Toplevel(self.root)
@@ -130,6 +158,7 @@ class NewYearApp:
     def on_tree_drag_end(self, e):
         self.cfg['tree_x'], self.cfg['tree_y'] = self.tree_win.winfo_x(), self.tree_win.winfo_y()
         save_config(self.cfg)
+        set_autostart(self.var_autostart.get())
     def build_ui(self):
         self.var_master = tk.BooleanVar(value=self.cfg['master'])
         self.var_tree = tk.BooleanVar(value=self.cfg['tree'])
@@ -152,6 +181,8 @@ class NewYearApp:
 
         tk.Frame(self.root, height=1, bg='#4c566a').pack(fill='x', padx=18, pady=4)
         tk.Label(self.root, text='Настройки', bg='#26292e', fg='#eceff4', font=('Segoe UI', 11, 'bold'), anchor='w').pack(fill='x', padx=18, pady=2)
+        self.var_autostart = tk.BooleanVar(value=get_autostart())
+        self._chk('Запускать вместе с Windows', self.var_autostart)
 
         self.music_map = {'Дискотека Авария - Новогодняя': 'avariya', 'ABBA - Happy New Year': 'abba', 'Бой курантов': 'chimes'}
         self.var_music = self._opt('Мелодия салюта', list(self.music_map.keys()), {v:k for k,v in self.music_map.items()}.get(self.cfg['fireworks_music'], 'Дискотека Авария - Новогодняя'))

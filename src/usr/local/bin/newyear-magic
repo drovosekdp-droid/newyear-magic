@@ -7,6 +7,31 @@ from gi.repository import Gtk, Gdk
 
 signal.signal(signal.SIGINT, signal.SIG_DFL)
 
+
+AUTOSTART_DIR = os.path.expanduser("~/.config/autostart")
+AUTOSTART_FILE = os.path.join(AUTOSTART_DIR, "newyear-magic.desktop")
+
+def get_linux_autostart():
+    return os.path.exists(AUTOSTART_FILE)
+
+def set_linux_autostart(enable):
+    if enable:
+        os.makedirs(AUTOSTART_DIR, exist_ok=True)
+        with open(AUTOSTART_FILE, "w", encoding="utf-8") as f:
+            f.write("""[Desktop Entry]
+Type=Application
+Name=NewYear Magic
+Comment=Новогодняя магія для робочого столу
+Exec=/usr/local/bin/newyear-magic
+Icon=/usr/share/pixmaps/newyear-magic.png
+Terminal=false
+X-GNOME-Autostart-enabled=true
+""")
+    else:
+        if os.path.exists(AUTOSTART_FILE):
+            try: os.remove(AUTOSTART_FILE)
+            except Exception: pass
+
 class ControlPanel(Gtk.Window):
     def __init__(self):
         super().__init__(title="Новогодняя магия")
@@ -42,6 +67,7 @@ class ControlPanel(Gtk.Window):
         self.sw_garland = self._add_switch_row(vbox, "Гирлянда", self.cfg["garland"])
         self.sw_snow = self._add_switch_row(vbox, "Снег", self.cfg["snow"])
         self.sw_fireworks = self._add_switch_row(vbox, "Салют в 00:00 (01.01)", self.cfg.get("fireworks", True))
+        self.sw_autostart = self._add_switch_row(vbox, "Автозапуск при входе", get_linux_autostart())
 
         btn_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         btn_test = Gtk.Button(label="🎆 Запустить салют")
@@ -202,6 +228,7 @@ class ControlPanel(Gtk.Window):
         self.cfg["garland"] = self.sw_garland.get_active()
         self.cfg["snow"] = self.sw_snow.get_active()
         self.cfg["fireworks"] = self.sw_fireworks.get_active()
+        set_linux_autostart(self.sw_autostart.get_active())
         if self.cb_music.get_active_id(): self.cfg["fireworks_music"] = self.cb_music.get_active_id()
         if self.cb_tree.get_active_id(): self.cfg["tree_file"] = self.cb_tree.get_active_id()
         if self.cb_scale.get_active_id(): self.cfg["tree_scale"] = int(self.cb_scale.get_active_id())
