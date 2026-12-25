@@ -2,7 +2,7 @@
 
  / Screenshots / Скриншоты
 
-![Version](https://img.shields.io/badge/version-2.6-brightgreen)
+![Version](https://img.shields.io/badge/version-2.7-brightgreen)
 ![Platform](https://img.shields.io/badge/platform-Linux%20(Debian%20%7C%20Ubuntu%20%7C%20Mint)-blue)
 ![Python](https://img.shields.io/badge/python-3.x-yellow)
 ![GTK](https://img.shields.io/badge/GTK-3.0-orange)
@@ -50,16 +50,16 @@
 ### 📥 Встановлення та запуск
 
 #### 🐧 Linux (Ubuntu / Linux Mint / Debian)
-1. Завантажте **`newyear-magic_2.6_all.deb`** зі сторінки [Releases](https://github.com).
+1. Завантажте **`newyear-magic_2.7_all.deb`** зі сторінки [Releases](https://github.com).
 2. Встановіть пакет командою в терміналі (усі залежності підтягнуться автоматично):
    ```bash
-   sudo apt update && sudo apt install -y ./newyear-magic_2.6_all.deb
+   sudo apt update && sudo apt install -y ./newyear-magic_2.7_all.deb
    ```
 3. Запустіть **«Новогодняя магия»** з меню програм або з терміналу (`newyear-magic &`).
 
 #### 🪟 Windows 10 / 11
-1. Завантажте автономний файл **`NewYearMagic_v2.6_Windows.exe`** зі сторінки [Releases](https://github.com) (встановлення Python не потрібне — усі ресурси та музика вже всередині).
-2. Запустіть **`NewYearMagic_v2.6_Windows.exe`** подвійним кліком.
+1. Завантажте автономний файл **`NewYearMagic_v2.7_Windows.exe`** зі сторінки [Releases](https://github.com) (встановлення Python не потрібне — усі ресурси та музика вже всередині).
+2. Запустіть **`NewYearMagic_v2.7_Windows.exe`** подвійним кліком.
 3. Натисніть кнопку **«Ярлык в Пуск и на Рабочий стол»** у панелі керування для зручного запуску в майбутньому. При закритті вікна програма згортається у системний трей біля годинника.
 
 ---
@@ -77,16 +77,16 @@
 ### 📥 Installation & Usage
 
 #### 🐧 Linux (Ubuntu / Linux Mint / Debian)
-1. Download **`newyear-magic_2.6_all.deb`** from [Releases](https://github.com).
+1. Download **`newyear-magic_2.7_all.deb`** from [Releases](https://github.com).
 2. Install via terminal:
    ```bash
-   sudo apt update && sudo apt install -y ./newyear-magic_2.6_all.deb
+   sudo apt update && sudo apt install -y ./newyear-magic_2.7_all.deb
    ```
 3. Launch **NewYear Magic** from your Applications menu or via terminal (`newyear-magic &`).
 
 #### 🪟 Windows 10 / 11
-1. Download the standalone **`NewYearMagic_v2.6_Windows.exe`** from [Releases](https://github.com) (no Python installation required).
-2. Double-click **`NewYearMagic_v2.6_Windows.exe`** to run.
+1. Download the standalone **`NewYearMagic_v2.7_Windows.exe`** from [Releases](https://github.com) (no Python installation required).
+2. Double-click **`NewYearMagic_v2.7_Windows.exe`** to run.
 3. Use the in-app shortcut button to pin it to the **Start Menu** and **Desktop**. Closing the window minimizes the app to the system tray.
 
 ---
@@ -104,16 +104,16 @@
 ### 📥 Установка и запуск
 
 #### 🐧 Linux (Ubuntu / Linux Mint / Debian)
-1. Скачайте **`newyear-magic_2.6_all.deb`** со страницы [Releases](https://github.com).
+1. Скачайте **`newyear-magic_2.7_all.deb`** со страницы [Releases](https://github.com).
 2. Установите пакет в терминале (все зависимости установятся автоматически):
    ```bash
-   sudo apt update && sudo apt install -y ./newyear-magic_2.6_all.deb
+   sudo apt update && sudo apt install -y ./newyear-magic_2.7_all.deb
    ```
 3. Запустите **«Новогодняя магия»** из меню приложений или из терминала (`newyear-magic &`).
 
 #### 🪟 Windows 10 / 11
-1. Скачайте автономный файл **`NewYearMagic_v2.6_Windows.exe`** со страницы [Releases](https://github.com) (установка Python не требуется — все ресурсы и музыка уже внутри).
-2. Запустите **`NewYearMagic_v2.6_Windows.exe`** двойным кликом.
+1. Скачайте автономный файл **`NewYearMagic_v2.7_Windows.exe`** со страницы [Releases](https://github.com) (установка Python не требуется — все ресурсы и музыка уже внутри).
+2. Запустите **`NewYearMagic_v2.7_Windows.exe`** двойным кликом.
 3. Нажмите кнопку **«Ярлык в Пуск и на Рабочий стол»** в окне настроек для быстрого запуска в дальнейшем. При закрытии окна программа сворачивается в системный трей возле часов.
 
 ---
