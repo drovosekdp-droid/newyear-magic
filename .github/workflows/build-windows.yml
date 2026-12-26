@@ -1,4 +1,4 @@
-name: Build Windows EXE
+name: Build Windows Installer
 
 on:
   push:
@@ -17,27 +17,22 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Prepare assets and build EXE
+      - name: Prepare assets and build EXE + Setup
         shell: pwsh
         run: |
           python -m pip install --upgrade pip
-          pip install -r windows/requirements.txt pyinstaller
+          pip install -r windows/requirements.txt pyinstaller pillow
           New-Item -ItemType Directory -Path "windows/assets" -Force | Out-Null
           Copy-Item "src/usr/share/pixmaps/newyear-magic.png" "windows/assets/icon.png" -Force
+          python -c "from PIL import Image; Image.open('windows/assets/icon.png').save('windows/assets/icon.ico', format='ICO', sizes=[(64,64),(48,48),(32,32),(16,16)])"
           Copy-Item "src/usr/share/newyear-magic/music" "windows/assets/music" -Recurse -Force
           Copy-Item "src/usr/share/newyear-magic/trees" "windows/assets/trees" -Recurse -Force
           Set-Location windows
-          pyinstaller --noconfirm --onefile --windowed --icon="assets/icon.png" --add-data "assets;assets" --name "NewYearMagic_v2.7_Windows" newyear_magic_win.py
+          pyinstaller --noconfirm --onefile --windowed --icon="assets/icon.ico" --add-data "assets;assets" --name "NewYearMagic" newyear_magic_win.py
+          iscc installer.iss
 
-      - name: Upload EXE artifact
+      - name: Upload Setup artifact
         uses: actions/upload-artifact@v4
         with:
-          name: NewYearMagic_v2.7_Windows
-          path: windows/dist/NewYearMagic_v2.7_Windows.exe
-
-      - name: Attach to GitHub Release (if tag)
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            windows/dist/NewYearMagic_v2.7_Windows.exe
+          name: NewYearMagic_v2.8_Windows_Setup
+          path: windows/dist/NewYearMagic_v2.8_Windows_Setup.exe
