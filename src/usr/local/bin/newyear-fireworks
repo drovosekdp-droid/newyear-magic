@@ -27,6 +27,8 @@ def start_audio(choice):
         "avariya": os.path.join(base_dir, "avariya.mp3"),
         "abba": os.path.join(base_dir, "abba.mp3"),
         "chimes": os.path.join(base_dir, "kuranty.m4a"),
+        "shchedryk_ua": os.path.join(base_dir, "shchedryk_ua.mp3"),
+        "carol_en": os.path.join(base_dir, "carol_of_the_bells.mp3"),
     }
     track_path = track_map.get(choice, track_map["avariya"])
     sfx_path = os.path.join(base_dir, "fireworks_sfx.mp3")

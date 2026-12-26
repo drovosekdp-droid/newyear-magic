@@ -1,13 +1,108 @@
 #!/usr/bin/env python3
-import time, datetime, subprocess, signal
+import os, sys, time, datetime, subprocess, signal
+sys.path.insert(0, "/usr/share/newyear-magic")
+import nym_config
 
 signal.signal(signal.SIGINT, signal.SIG_DFL)
-TRIGGERED_YEAR = None
+
+BASE_MUSIC = "/usr/share/newyear-magic/music"
+TRACK_UA = os.path.join(BASE_MUSIC, "shchedryk_ua.mp3")
+TRACK_EN = os.path.join(BASE_MUSIC, "carol_of_the_bells.mp3")
+
+TRIGGERED_NY_YEAR = None
+star_proc = None
+music_proc = None
+active_period_id = None
+hourly_mode = False
+period_start_ts = 0.0
+last_play_ts = 0.0
+play_index = 0
+
+def get_christmas_period(now):
+    if now.month == 12 and now.day == 25:
+        return f"{now.year}-12-25"
+    if now.month == 1 and now.day in (6, 7):
+        return f"{now.year}-01-06_07"
+    return None
+
+def is_star_running():
+    res = subprocess.run(["pgrep", "-f", "/usr/local/bin/newyear-star"], stdout=subprocess.DEVNULL)
+    return res.returncode == 0
+
+def wake_audio():
+    subprocess.Popen(["xset", "dpms", "force", "on"], stderr=subprocess.DEVNULL)
+    subprocess.Popen(["xset", "s", "reset"], stderr=subprocess.DEVNULL)
+    subprocess.Popen(["pactl", "set-sink-mute", "@DEFAULT_SINK@", "0"], stderr=subprocess.DEVNULL)
+
+def play_next_shchedryk():
+    global music_proc, play_index
+    if music_proc and music_proc.poll() is None:
+        return
+    tracks = [t for t in (TRACK_UA, TRACK_EN) if os.path.exists(t)]
+    if not tracks:
+        return
+    track = tracks[play_index % len(tracks)]
+    play_index += 1
+    wake_audio()
+    music_proc = subprocess.Popen(
+        ["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet", track],
+        stderr=subprocess.DEVNULL
+    )
+
+def stop_star_and_xmas_music():
+    global star_proc, music_proc
+    if star_proc and star_proc.poll() is None:
+        star_proc.terminate()
+    star_proc = None
+    subprocess.run(["pkill", "-f", "/usr/local/bin/newyear-star"], stderr=subprocess.DEVNULL)
+    if music_proc and music_proc.poll() is None:
+        music_proc.terminate()
+    music_proc = None
 
 while True:
     now = datetime.datetime.now()
-    if now.month == 1 and now.day == 1 and now.hour == 0 and now.minute == 0 and now.second < 10:
-        if TRIGGERED_YEAR != now.year:
-            TRIGGERED_YEAR = now.year
-            subprocess.Popen(["/usr/local/bin/newyear-fireworks"])
+    cfg = nym_config.load_config()
+
+    if cfg.get("fireworks", True):
+        if now.month == 1 and now.day == 1 and now.hour == 0 and now.minute == 0 and now.second < 10:
+            if TRIGGERED_NY_YEAR != now.year:
+                TRIGGERED_NY_YEAR = now.year
+                subprocess.Popen(["/usr/local/bin/newyear-fireworks"])
+
+    if cfg.get("christmas_star", True):
+        period = get_christmas_period(now)
+        if period is not None:
+            if active_period_id != period:
+                active_period_id = period
+                is_midnight_start = (
+                    (now.month == 12 and now.day == 25 and now.hour == 0 and now.minute == 0 and now.second < 15) or
+                    (now.month == 1 and now.day == 6 and now.hour == 0 and now.minute == 0 and now.second < 15)
+                )
+                hourly_mode = is_midnight_start
+                period_start_ts = time.time()
+                last_play_ts = period_start_ts
+                play_next_shchedryk()
+
+            if not is_star_running():
+                star_proc = subprocess.Popen(["/usr/local/bin/newyear-star"])
+
+            if hourly_mode:
+                elapsed = time.time() - period_start_ts
+                if elapsed <= 3600.0:
+                    if time.time() - last_play_ts >= 600.0:
+                        last_play_ts = time.time()
+                        play_next_shchedryk()
+                else:
+                    hourly_mode = False
+        else:
+            if active_period_id is not None:
+                active_period_id = None
+                hourly_mode = False
+                stop_star_and_xmas_music()
+    else:
+        if active_period_id is not None:
+            active_period_id = None
+            hourly_mode = False
+            stop_star_and_xmas_music()
+
     time.sleep(0.5)

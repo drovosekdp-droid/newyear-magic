@@ -34,5 +34,5 @@ jobs:
       - name: Upload Setup artifact
         uses: actions/upload-artifact@v4
         with:
-          name: NewYearMagic_v2.8_Windows_Setup
-          path: windows/dist/NewYearMagic_v2.8_Windows_Setup.exe
+          name: NewYearMagic_v3.0_Windows_Setup
+          path: windows/dist/NewYearMagic_v3.0_Windows_Setup.exe

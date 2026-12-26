@@ -1,13 +1,13 @@
 [Setup]
 AppId={{8E9A4B21-7C3D-4F12-9A8B-5D6E1F2A3B4C}
 AppName=NewYear Magic
-AppVersion=2.8
+AppVersion=3.0
 AppPublisher=Sasha (drovosekdp-droid)
 DefaultDirName={autopf}\NewYear Magic
 DefaultGroupName=NewYear Magic
 AllowNoIcons=yes
 OutputDir=dist
-OutputBaseFilename=NewYearMagic_v2.8_Windows_Setup
+OutputBaseFilename=NewYearMagic_v3.0_Windows_Setup
 SetupIconFile=assets\icon.ico
 Compression=lzma2
 SolidCompression=yes

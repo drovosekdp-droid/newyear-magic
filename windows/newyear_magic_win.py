@@ -26,7 +26,7 @@ def resource_path(rel_path):
 CONFIG_PATH = os.path.join(os.environ.get('APPDATA', os.path.expanduser('~')), 'newyear-magic.json')
 DEFAULT_CONFIG = {
     'master': True, 'tree': True, 'garland': True, 'snow': True,
-    'fireworks': True, 'fireworks_music': 'avariya',
+    'fireworks': True, 'christmas_star': True, 'fireworks_music': 'avariya',
     'tree_name': 'Ёлочка 1', 'tree_scale': 100, 'snow_count': 50,
     'garland_mode': 'top', 'garland_style': 'bulbs', 'garland_speed': 1,
     'tree_x': -1, 'tree_y': -1
@@ -94,7 +94,6 @@ def set_autostart(enable):
         if os.path.exists(lnk):
             try: os.remove(lnk)
             except Exception: pass
-
 class NewYearApp:
     def __init__(self):
         self.cfg = load_config()
@@ -115,7 +114,7 @@ class NewYearApp:
 
         sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
         self.W, self.H = sw, sh
-        self.root.geometry(f'365x545+{sw - 365}+12')
+        self.root.geometry(f'365x615+{sw - 365}+12')
 
         self.TRANSP_COLOR = '#010203'
         self.overlay = tk.Toplevel(self.root)
@@ -145,6 +144,14 @@ class NewYearApp:
         self.flakes, self.bulbs, self.garland_phase, self.last_garland_time = [], [], 0, 0.0
         self.fw_active, self.fw_start, self.rockets, self.particles, self.triggered_year = False, 0.0, [], [], None
 
+        self.star_test_active = False
+        self.star_sparkles = []
+        self.xmas_period_id = None
+        self.xmas_hourly_mode = False
+        self.xmas_period_start = 0.0
+        self.xmas_last_play = 0.0
+        self.xmas_play_idx = 0
+
         self.build_ui()
         self.reload_assets()
         self.setup_tray()
@@ -159,23 +166,30 @@ class NewYearApp:
         self.cfg['tree_x'], self.cfg['tree_y'] = self.tree_win.winfo_x(), self.tree_win.winfo_y()
         save_config(self.cfg)
         set_autostart(self.var_autostart.get())
+
     def build_ui(self):
         self.var_master = tk.BooleanVar(value=self.cfg['master'])
         self.var_tree = tk.BooleanVar(value=self.cfg['tree'])
         self.var_garland = tk.BooleanVar(value=self.cfg['garland'])
         self.var_snow = tk.BooleanVar(value=self.cfg['snow'])
         self.var_fw = tk.BooleanVar(value=self.cfg['fireworks'])
+        self.var_star = tk.BooleanVar(value=self.cfg.get('christmas_star', True))
 
         self._chk('Вкл / Выкл всё', self.var_master, bold=True)
-        tk.Frame(self.root, height=1, bg='#4c566a').pack(fill='x', padx=18, pady=5)
+        tk.Frame(self.root, height=1, bg='#4c566a').pack(fill='x', padx=18, pady=4)
         self._chk('Ёлочка (можно двигать мышкой)', self.var_tree)
         self._chk('Гирлянда', self.var_garland)
         self._chk('Снег', self.var_snow)
         self._chk('Салют в 00:00 (01.01)', self.var_fw)
+        self._chk('Вифлеемская звезда (25.12 / 06-07.01)', self.var_star)
 
-        bf = tk.Frame(self.root, bg='#26292e'); bf.pack(fill='x', padx=18, pady=5)
-        tk.Button(bf, text='Запустить салют', bg='#3b4252', fg='#ffd166', font=('Segoe UI', 10, 'bold'), relief='flat', pady=5, command=self.start_fireworks).pack(side='left', fill='x', expand=True, padx=(0, 4))
-        tk.Button(bf, text='Стоп', bg='#3b4252', fg='#ff6b6b', font=('Segoe UI', 10, 'bold'), relief='flat', pady=5, command=self.stop_fireworks).pack(side='right', padx=(4, 0))
+        bf = tk.Frame(self.root, bg='#26292e'); bf.pack(fill='x', padx=18, pady=4)
+        tk.Button(bf, text='🎆 Запустить салют', bg='#3b4252', fg='#ffd166', font=('Segoe UI', 10, 'bold'), relief='flat', pady=5, command=self.start_fireworks).pack(side='left', fill='x', expand=True, padx=(0, 4))
+        tk.Button(bf, text='⏹ Стоп', bg='#3b4252', fg='#ff6b6b', font=('Segoe UI', 10, 'bold'), relief='flat', pady=5, command=self.stop_all_shows).pack(side='right', padx=(4, 0))
+
+        sf = tk.Frame(self.root, bg='#26292e'); sf.pack(fill='x', padx=18, pady=(0, 4))
+        tk.Button(sf, text='🌟 Тест Вифлеемской звезды', bg='#3b4252', fg='#ffe082', font=('Segoe UI', 10, 'bold'), relief='flat', pady=5, command=self.start_star_test).pack(side='left', fill='x', expand=True, padx=(0, 4))
+        tk.Button(sf, text='⏹ Убрать', bg='#3b4252', fg='#ff6b6b', font=('Segoe UI', 10, 'bold'), relief='flat', pady=5, command=self.stop_star_test).pack(side='right', padx=(4, 0))
 
         tk.Button(self.root, text='Ярлык в меню Пуск и на Рабочий стол', bg='#2e3440', fg='#88c0d0', font=('Segoe UI', 9, 'bold'), relief='flat', pady=4, command=lambda: self.create_shortcuts(True)).pack(fill='x', padx=18, pady=(0, 4))
 
@@ -184,9 +198,15 @@ class NewYearApp:
         self.var_autostart = tk.BooleanVar(value=get_autostart())
         self._chk('Запускать вместе с Windows', self.var_autostart)
 
-        self.music_map = {'Дискотека Авария - Новогодняя': 'avariya', 'ABBA - Happy New Year': 'abba', 'Бой курантов': 'chimes'}
+        self.music_map = {
+            'Дискотека Авария - Новогодняя': 'avariya',
+            'ABBA - Happy New Year': 'abba',
+            'Бой курантов': 'chimes',
+            'Щедрик (Українська)': 'shchedryk_ua',
+            'Carol of the Bells (English)': 'carol_en'
+        }
         mf = tk.Frame(self.root, bg='#26292e'); mf.pack(fill='x', padx=14); mf.columnconfigure(0, weight=1)
-        self.var_music = self._opt_grid(mf, 0, 0, 'Мелодия салюта', list(self.music_map.keys()), {v:k for k,v in self.music_map.items()}.get(self.cfg['fireworks_music'], 'Дискотека Авария - Новогодняя'))
+        self.var_music = self._opt_grid(mf, 0, 0, 'Мелодия праздника', list(self.music_map.keys()), {v:k for k,v in self.music_map.items()}.get(self.cfg['fireworks_music'], 'Дискотека Авария - Новогодняя'))
         gf = tk.Frame(self.root, bg='#26292e'); gf.pack(fill='x', padx=14, pady=2)
         gf.columnconfigure(0, weight=1, uniform='c'); gf.columnconfigure(1, weight=1, uniform='c')
         self.var_tree_name = self._opt_grid(gf, 0, 0, 'Выбор ёлочки', list(self.trees.keys()) or ['Ёлочка 1'], self.cfg['tree_name'])
@@ -200,9 +220,8 @@ class NewYearApp:
         self.var_gmode = self._opt_grid(gf, 2, 0, 'Гирлянда (место)', list(self.gmode_map.keys()), {v:k for k,v in self.gmode_map.items()}.get(self.cfg['garland_mode'], 'Сверху экрана'))
         self.gstyle_map = {'Шишки / лампы': 'bulbs', 'Шарики': 'balls'}
         self.var_gstyle = self._opt_grid(gf, 2, 1, 'Гирлянда (вид)', list(self.gstyle_map.keys()), {v:k for k,v in self.gstyle_map.items()}.get(self.cfg['garland_style'], 'Шишки / лампы'))
-
     def _chk(self, text, var, bold=False):
-        tk.Checkbutton(self.root, text=text, variable=var, bg='#26292e', fg='#eceff4', selectcolor='#3b4252', activebackground='#26292e', activeforeground='#eceff4', font=('Segoe UI', 11 if bold else 10, 'bold' if bold else 'normal'), anchor='w', command=self.on_ui_change).pack(fill='x', padx=18, pady=2)
+        tk.Checkbutton(self.root, text=text, variable=var, bg='#26292e', fg='#eceff4', selectcolor='#3b4252', activebackground='#26292e', activeforeground='#eceff4', font=('Segoe UI', 11 if bold else 10, 'bold' if bold else 'normal'), anchor='w', command=self.on_ui_change).pack(fill='x', padx=18, pady=1)
 
     def _opt_grid(self, parent, row, col, lbl, vals, cur):
         cell = tk.Frame(parent, bg='#26292e')
@@ -240,9 +259,25 @@ class NewYearApp:
                 messagebox.showerror('Ошибка', str(e))
 
     def on_ui_change(self):
-        self.cfg.update({'master': self.var_master.get(), 'tree': self.var_tree.get(), 'garland': self.var_garland.get(), 'snow': self.var_snow.get(), 'fireworks': self.var_fw.get(), 'fireworks_music': self.music_map.get(self.var_music.get(), 'avariya'), 'tree_name': self.var_tree_name.get(), 'tree_scale': self.scale_map.get(self.var_scale.get(), 100), 'snow_count': self.snow_map.get(self.var_snow_cnt.get(), 50), 'garland_mode': self.gmode_map.get(self.var_gmode.get(), 'top'), 'garland_style': self.gstyle_map.get(self.var_gstyle.get(), 'bulbs'), 'garland_speed': self.gspeed_map.get(self.var_gspeed.get(), 1)})
+        self.cfg.update({
+            'master': self.var_master.get(),
+            'tree': self.var_tree.get(),
+            'garland': self.var_garland.get(),
+            'snow': self.var_snow.get(),
+            'fireworks': self.var_fw.get(),
+            'christmas_star': self.var_star.get(),
+            'fireworks_music': self.music_map.get(self.var_music.get(), 'avariya'),
+            'tree_name': self.var_tree_name.get(),
+            'tree_scale': self.scale_map.get(self.var_scale.get(), 100),
+            'snow_count': self.snow_map.get(self.var_snow_cnt.get(), 50),
+            'garland_mode': self.gmode_map.get(self.var_gmode.get(), 'top'),
+            'garland_style': self.gstyle_map.get(self.var_gstyle.get(), 'bulbs'),
+            'garland_speed': self.gspeed_map.get(self.var_gspeed.get(), 1)
+        })
         save_config(self.cfg)
-        if not self.cfg['master']: self.stop_fireworks()
+        set_autostart(self.var_autostart.get())
+        if not self.cfg['master']:
+            self.stop_all_shows()
         self.reload_assets()
 
     def reload_assets(self):
@@ -277,13 +312,44 @@ class NewYearApp:
                 sag = 10 if i % 2 == 1 else 3
                 self.bulbs.append((14 + sag, y, 'left'))
                 self.bulbs.append((self.W - 14 - sag, y, 'right'))
+
+    def play_shchedryk_next(self):
+        mdir = resource_path(os.path.join('assets', 'music'))
+        tracks = [t for t in (os.path.join(mdir, 'shchedryk_ua.mp3'), os.path.join(mdir, 'carol_of_the_bells.mp3')) if os.path.exists(t)]
+        if not tracks:
+            return
+        tfile = tracks[self.xmas_play_idx % len(tracks)]
+        self.xmas_play_idx += 1
+        wake_windows_screen()
+        self.mci('stop nym_xmas', None, 0, 0)
+        self.mci('close nym_xmas', None, 0, 0)
+        self.mci(f'open "{tfile}" alias nym_xmas', None, 0, 0)
+        self.mci('play nym_xmas', None, 0, 0)
+
+    def start_star_test(self):
+        self.star_test_active = True
+        self.play_shchedryk_next()
+
+    def stop_star_test(self):
+        self.star_test_active = False
+        self.xmas_hourly_mode = False
+        self.mci('stop nym_xmas', None, 0, 0)
+        self.mci('close nym_xmas', None, 0, 0)
+
     def start_fireworks(self):
         self.stop_fireworks()
         wake_windows_screen()
         self.fw_active, self.fw_start, self.rockets, self.particles = True, time.time(), [], []
         choice = self.cfg.get('fireworks_music', 'avariya')
         mdir = resource_path(os.path.join('assets', 'music'))
-        tfile = os.path.join(mdir, {'avariya': 'avariya.mp3', 'abba': 'abba.mp3', 'chimes': 'kuranty.m4a'}.get(choice, 'avariya.mp3'))
+        tmap = {
+            'avariya': 'avariya.mp3',
+            'abba': 'abba.mp3',
+            'chimes': 'kuranty.m4a',
+            'shchedryk_ua': 'shchedryk_ua.mp3',
+            'carol_en': 'carol_of_the_bells.mp3'
+        }
+        tfile = os.path.join(mdir, tmap.get(choice, 'avariya.mp3'))
         sfile = os.path.join(mdir, 'fireworks_sfx.mp3')
         if os.path.exists(tfile):
             self.mci(f'open "{tfile}" alias nym_music', None, 0, 0); self.mci('play nym_music', None, 0, 0)
@@ -292,7 +358,13 @@ class NewYearApp:
 
     def stop_fireworks(self):
         self.fw_active, self.rockets, self.particles = False, [], []
-        for al in ('nym_music', 'nym_sfx'): self.mci(f'stop {al}', None, 0, 0); self.mci(f'close {al}', None, 0, 0)
+        for al in ('nym_music', 'nym_sfx'):
+            self.mci(f'stop {al}', None, 0, 0)
+            self.mci(f'close {al}', None, 0, 0)
+
+    def stop_all_shows(self):
+        self.stop_fireworks()
+        self.stop_star_test()
 
     def spawn_rocket(self):
         pal = random.choice([['#00e5ff', '#2979ff', '#80d8ff'], ['#ff1744', '#ff9100', '#ffd740'], ['#d500f9', '#ff4081', '#ea80fc'], ['#00e676', '#ffea00', '#1de9b6']])
@@ -303,13 +375,106 @@ class NewYearApp:
             ang = 2 * math.pi * i / 48 + random.uniform(-0.04, 0.04)
             spd = random.uniform(3.0, 10.5) * (self.H / 768.0)
             self.particles.append({'x': x, 'y': y, 'hist': [(x, y)], 'vx': math.cos(ang) * spd, 'vy': math.sin(ang) * spd, 'color': random.choice(pal), 'life': random.randint(26, 40)})
+    def get_christmas_period(self, now_dt):
+        if now_dt.month == 12 and now_dt.day == 25:
+            return f'{now_dt.year}-12-25'
+        if now_dt.month == 1 and now_dt.day in (6, 7):
+            return f'{now_dt.year}-01-06_07'
+        return None
+
+    def draw_bethlehem_star(self, now):
+        sx = self.W * 0.84
+        sy = max(145.0, self.H * 0.17)
+        base_r = max(55.0, min(self.W, self.H) * 0.065)
+        pulse = 0.88 + 0.12 * math.sin(now * 2.2)
+        shimmer = 0.85 + 0.15 * math.cos(now * 3.8)
+
+        for mult, col in [(2.1 * pulse, '#3d2c08'), (1.55 * pulse, '#6e5010'), (1.15 * pulse, '#b5891c')]:
+            r_h = base_r * mult
+            self.canvas.create_oval(sx - r_h, sy - r_h, sx + r_h, sy + r_h, fill=col, outline='')
+
+        r_right = base_r * 1.65 * shimmer
+        r_left = base_r * 1.65 * shimmer
+        r_up = base_r * 1.55 * pulse
+        r_down = base_r * 2.35 * pulse
+        w_ray = base_r * 0.11
+        self.canvas.create_polygon(sx, sy - w_ray, sx + r_right, sy, sx, sy + w_ray, sx - r_left, sy, fill='#ffe57f', outline='')
+        self.canvas.create_polygon(sx - w_ray, sy, sx, sy - r_up, sx + w_ray, sy, sx, sy + r_down, fill='#fff1a8', outline='')
+
+        diag_pts = []
+        for i in range(8):
+            r = (base_r * 1.05 * shimmer) if i % 2 == 0 else (base_r * 0.16)
+            ang = math.pi / 4 + (math.pi * i / 4)
+            diag_pts.extend([sx + math.cos(ang) * r, sy + math.sin(ang) * r])
+        self.canvas.create_polygon(*diag_pts, fill='#ffd54f', outline='')
+
+        star_pts = []
+        for i in range(16):
+            r = (base_r * pulse) if i % 2 == 0 else (base_r * 0.28)
+            ang = math.pi * i / 8
+            star_pts.extend([sx + math.cos(ang) * r, sy + math.sin(ang) * r])
+        self.canvas.create_polygon(*star_pts, fill='#ffeb85', outline='#fff9c4', width=1)
+
+        r_core = base_r * 0.26
+        self.canvas.create_oval(sx - r_core, sy - r_core, sx + r_core, sy + r_core, fill='#ffffff', outline='')
+
+        if random.random() < 0.25 and len(self.star_sparkles) < 16:
+            ang = random.uniform(0, 2 * math.pi)
+            dist = random.uniform(12, base_r * 1.4)
+            self.star_sparkles.append({
+                'x': sx + math.cos(ang) * dist,
+                'y': sy + math.sin(ang) * dist,
+                'vx': math.cos(ang) * random.uniform(0.2, 0.6),
+                'vy': math.sin(ang) * random.uniform(0.2, 0.6) + 0.15,
+                'life': random.randint(18, 32)
+            })
+        for sp in self.star_sparkles[:]:
+            sp['x'] += sp['vx']
+            sp['y'] += sp['vy']
+            sp['life'] -= 1
+            col = '#ffffff' if sp['life'] > 16 else '#ffd54f'
+            self.canvas.create_oval(sp['x'] - 2, sp['y'] - 2, sp['x'] + 2, sp['y'] + 2, fill=col, outline='')
+            if sp['life'] <= 0:
+                self.star_sparkles.remove(sp)
     def animate(self):
         now_dt = datetime.datetime.now()
+        now = time.time()
+
         if self.cfg['master'] and self.cfg['fireworks'] and now_dt.month == 1 and now_dt.day == 1 and now_dt.hour == 0 and now_dt.minute == 0 and now_dt.second < 10:
-            if self.triggered_year != now_dt.year: self.triggered_year = now_dt.year; self.start_fireworks()
+            if self.triggered_year != now_dt.year:
+                self.triggered_year = now_dt.year
+                self.start_fireworks()
+
+        star_sched_active = False
+        if self.cfg['master'] and self.cfg.get('christmas_star', True):
+            period = self.get_christmas_period(now_dt)
+            if period is not None:
+                star_sched_active = True
+                if self.xmas_period_id != period:
+                    self.xmas_period_id = period
+                    is_midnight = (
+                        (now_dt.month == 12 and now_dt.day == 25 and now_dt.hour == 0 and now_dt.minute == 0 and now_dt.second < 15) or
+                        (now_dt.month == 1 and now_dt.day == 6 and now_dt.hour == 0 and now_dt.minute == 0 and now_dt.second < 15)
+                    )
+                    self.xmas_hourly_mode = is_midnight
+                    self.xmas_period_start = now
+                    self.xmas_last_play = now
+                    self.play_shchedryk_next()
+                if self.xmas_hourly_mode:
+                    if now - self.xmas_period_start <= 3600.0:
+                        if now - self.xmas_last_play >= 600.0:
+                            self.xmas_last_play = now
+                            self.play_shchedryk_next()
+                    else:
+                        self.xmas_hourly_mode = False
+            else:
+                self.xmas_period_id = None
+                self.xmas_hourly_mode = False
+        else:
+            self.xmas_period_id = None
+            self.xmas_hourly_mode = False
 
         self.canvas.delete('all')
-        now = time.time()
 
         if self.cfg['master'] and self.cfg['tree'] and self.tree_frames:
             self.tree_win.deiconify()
@@ -339,6 +504,9 @@ class NewYearApp:
                         self.canvas.create_oval(bx - 7, by - 7, bx + 7, by + 1, fill=c, outline='#111111', width=1)
                         self.canvas.create_oval(bx - 8, by - 1, bx + 8, by + 8, fill=c, outline='#111111', width=1)
                         self.canvas.create_oval(bx - 6, by + 6, bx + 6, by + 15, fill=c, outline='#111111', width=1)
+
+            if star_sched_active or self.star_test_active:
+                self.draw_bethlehem_star(now)
 
             if self.cfg['snow']:
                 for fl in self.flakes:
@@ -375,7 +543,7 @@ class NewYearApp:
     def hide_window(self): self.root.withdraw()
     def show_window(self): self.root.deiconify(); self.root.lift()
     def quit_app(self):
-        self.stop_fireworks()
+        self.stop_all_shows()
         if hasattr(self, 'tray'): self.tray.stop()
         self.root.quit()
 
@@ -389,8 +557,9 @@ class NewYearApp:
         img = Image.open(icon_p).convert('RGBA').resize((64, 64)) if os.path.exists(icon_p) else Image.new('RGBA', (64, 64), (46, 125, 50, 255))
         menu = pystray.Menu(
             pystray.MenuItem('Открыть настройки', lambda: self.root.after(0, self.show_window), default=True),
-            pystray.MenuItem('Запустить салют', lambda: self.root.after(0, self.start_fireworks)),
-            pystray.MenuItem('Остановить салют', lambda: self.root.after(0, self.stop_fireworks)),
+            pystray.MenuItem('🎆 Запустить салют', lambda: self.root.after(0, self.start_fireworks)),
+            pystray.MenuItem('🌟 Тест Вифлеемской звезды', lambda: self.root.after(0, self.start_star_test)),
+            pystray.MenuItem('⏹ Остановить салют / звезду', lambda: self.root.after(0, self.stop_all_shows)),
             pystray.MenuItem('Выход', lambda: self.root.after(0, self.quit_app))
         )
         self.tray = icon_cls('NewYearMagic', img, 'Новогодняя магия', menu)

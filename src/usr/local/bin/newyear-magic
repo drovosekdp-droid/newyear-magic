@@ -7,7 +7,6 @@ from gi.repository import Gtk, Gdk
 
 signal.signal(signal.SIGINT, signal.SIG_DFL)
 
-
 AUTOSTART_DIR = os.path.expanduser("~/.config/autostart")
 AUTOSTART_FILE = os.path.join(AUTOSTART_DIR, "newyear-magic.desktop")
 
@@ -37,6 +36,7 @@ class ControlPanel(Gtk.Window):
         super().__init__(title="Новогодняя магия")
         self.cfg = nym_config.load_config()
         self.trees = nym_config.list_trees()
+        self.star_test_idx = 0
         self.set_resizable(False)
         self.set_keep_above(True)
         self.set_icon_from_file("/usr/share/pixmaps/newyear-magic.png")
@@ -52,6 +52,8 @@ class ControlPanel(Gtk.Window):
             .sub-lbl { font-size: 11px; color: #b0b7c3; }
             button.fire-btn { background: #3b4252; color: #ffd166; border: 1px solid #5e81ac; border-radius: 6px; padding: 5px; font-weight: bold; }
             button.fire-btn:hover { background: #434c5e; }
+            button.star-btn { background: #3b4252; color: #ffe082; border: 1px solid #d08770; border-radius: 6px; padding: 5px; font-weight: bold; }
+            button.star-btn:hover { background: #434c5e; }
             button.stop-btn { background: #3b4252; color: #ff6b6b; border: 1px solid #bf616a; border-radius: 6px; padding: 5px 12px; font-weight: bold; }
             button.stop-btn:hover { background: #434c5e; }
         """)
@@ -67,6 +69,7 @@ class ControlPanel(Gtk.Window):
         self.sw_garland = self._add_switch_row(vbox, "Гирлянда", self.cfg["garland"])
         self.sw_snow = self._add_switch_row(vbox, "Снег", self.cfg["snow"])
         self.sw_fireworks = self._add_switch_row(vbox, "Салют в 00:00 (01.01)", self.cfg.get("fireworks", True))
+        self.sw_star = self._add_switch_row(vbox, "Вифлеемская звезда (25.12 / 06-07.01)", self.cfg.get("christmas_star", True))
         self.sw_autostart = self._add_switch_row(vbox, "Автозапуск при входе", get_linux_autostart())
 
         btn_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
@@ -76,11 +79,24 @@ class ControlPanel(Gtk.Window):
 
         btn_stop = Gtk.Button(label="⏹ Стоп")
         btn_stop.get_style_context().add_class("stop-btn")
-        btn_stop.connect("clicked", self.stop_fireworks_only)
+        btn_stop.connect("clicked", self.stop_all_shows)
 
         btn_box.pack_start(btn_test, True, True, 0)
         btn_box.pack_end(btn_stop, False, False, 0)
         vbox.pack_start(btn_box, False, False, 2)
+
+        star_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        btn_star = Gtk.Button(label="🌟 Тест Вифлеемской звезды")
+        btn_star.get_style_context().add_class("star-btn")
+        btn_star.connect("clicked", self.launch_star_test)
+
+        btn_star_stop = Gtk.Button(label="⏹ Убрать")
+        btn_star_stop.get_style_context().add_class("stop-btn")
+        btn_star_stop.connect("clicked", self.stop_star_only)
+
+        star_box.pack_start(btn_star, True, True, 0)
+        star_box.pack_end(btn_star_stop, False, False, 0)
+        vbox.pack_start(star_box, False, False, 2)
 
         vbox.pack_start(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL), False, False, 2)
 
@@ -88,14 +104,20 @@ class ControlPanel(Gtk.Window):
         hdr.get_style_context().add_class("title-lbl")
         vbox.pack_start(hdr, False, False, 0)
 
-        vbox.pack_start(self._sub_label("Мелодия салюта"), False, False, 0)
+        vbox.pack_start(self._sub_label("Мелодия праздника"), False, False, 0)
         self.cb_music = Gtk.ComboBoxText()
-        for val, txt in [("avariya", "Дискотека Авария - Новогодняя"), ("abba", "ABBA - Happy New Year"), ("chimes", "Бой курантов")]:
+        music_items = [
+            ("avariya", "Дискотека Авария - Новогодняя"),
+            ("abba", "ABBA - Happy New Year"),
+            ("chimes", "Бой курантов"),
+            ("shchedryk_ua", "Щедрик (Українська)"),
+            ("carol_en", "Carol of the Bells (English)")
+        ]
+        for val, txt in music_items:
             self.cb_music.append(val, txt)
         self.cb_music.set_active_id(self.cfg.get("fireworks_music", "avariya"))
         self.cb_music.connect("changed", self.on_changed)
         vbox.pack_start(self.cb_music, False, False, 0)
-
         grid = Gtk.Grid(column_spacing=10, row_spacing=4, column_homogeneous=True)
         vbox.pack_start(grid, False, False, 2)
 
@@ -185,9 +207,27 @@ class ControlPanel(Gtk.Window):
         subprocess.run(["pkill", "-f", "/usr/local/bin/newyear-fireworks"], stderr=subprocess.DEVNULL)
         subprocess.run(["pkill", "-f", "newyear-magic/music"], stderr=subprocess.DEVNULL)
 
+    def stop_star_only(self, *args):
+        subprocess.run(["pkill", "-f", "/usr/local/bin/newyear-star"], stderr=subprocess.DEVNULL)
+        subprocess.run(["pkill", "-f", "newyear-magic/music"], stderr=subprocess.DEVNULL)
+
+    def stop_all_shows(self, *args):
+        self.stop_fireworks_only()
+        self.stop_star_only()
+
     def launch_fireworks_now(self, *args):
         self.stop_fireworks_only()
         subprocess.Popen(["/usr/local/bin/newyear-fireworks"])
+
+    def launch_star_test(self, *args):
+        self.stop_star_only()
+        subprocess.Popen(["/usr/local/bin/newyear-star"])
+        base = "/usr/share/newyear-magic/music"
+        tracks = [t for t in (os.path.join(base, "shchedryk_ua.mp3"), os.path.join(base, "carol_of_the_bells.mp3")) if os.path.exists(t)]
+        if tracks:
+            tr = tracks[self.star_test_idx % len(tracks)]
+            self.star_test_idx += 1
+            subprocess.Popen(["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet", tr], stderr=subprocess.DEVNULL)
 
     def toggle_window(self, widget=None):
         if self.get_visible():
@@ -214,11 +254,13 @@ class ControlPanel(Gtk.Window):
         i1.connect("activate", lambda w: self.toggle_window())
         i_fw = Gtk.MenuItem(label="🎆 Запустить салют")
         i_fw.connect("activate", self.launch_fireworks_now)
-        i_stop = Gtk.MenuItem(label="⏹ Остановить салют")
-        i_stop.connect("activate", self.stop_fireworks_only)
+        i_st = Gtk.MenuItem(label="🌟 Тест Вифлеемской звезды")
+        i_st.connect("activate", self.launch_star_test)
+        i_stop = Gtk.MenuItem(label="⏹ Остановить салют / звезду")
+        i_stop.connect("activate", self.stop_all_shows)
         i2 = Gtk.MenuItem(label="Выход (выключить всё)")
         i2.connect("activate", self.quit_all)
-        menu.append(i1); menu.append(i_fw); menu.append(i_stop); menu.append(i2)
+        menu.append(i1); menu.append(i_fw); menu.append(i_st); menu.append(i_stop); menu.append(i2)
         menu.show_all()
         menu.popup(None, None, None, None, button, time)
 
@@ -228,6 +270,7 @@ class ControlPanel(Gtk.Window):
         self.cfg["garland"] = self.sw_garland.get_active()
         self.cfg["snow"] = self.sw_snow.get_active()
         self.cfg["fireworks"] = self.sw_fireworks.get_active()
+        self.cfg["christmas_star"] = self.sw_star.get_active()
         set_linux_autostart(self.sw_autostart.get_active())
         if self.cb_music.get_active_id(): self.cfg["fireworks_music"] = self.cb_music.get_active_id()
         if self.cb_tree.get_active_id(): self.cfg["tree_file"] = self.cb_tree.get_active_id()
@@ -244,17 +287,20 @@ class ControlPanel(Gtk.Window):
         for p in ("newyear-tree", "newyear-garland", "newyear-snow", "newyear-scheduler"):
             subprocess.run(["pkill", "-f", f"/usr/local/bin/{p}"], stderr=subprocess.DEVNULL)
         if not self.cfg["master"]:
-            self.stop_fireworks_only()
+            self.stop_all_shows()
             return
         if self.cfg["tree"]: subprocess.Popen(["/usr/local/bin/newyear-tree"])
         if self.cfg["garland"]: subprocess.Popen(["/usr/local/bin/newyear-garland"])
         if self.cfg["snow"]: subprocess.Popen(["/usr/local/bin/newyear-snow"])
-        if self.cfg.get("fireworks", True): subprocess.Popen(["/usr/local/bin/newyear-scheduler"])
+        if self.cfg.get("fireworks", True) or self.cfg.get("christmas_star", True):
+            subprocess.Popen(["/usr/local/bin/newyear-scheduler"])
+        if not self.cfg.get("christmas_star", True):
+            self.stop_star_only()
 
     def quit_all(self, *args):
         for p in ("newyear-tree", "newyear-garland", "newyear-snow", "newyear-scheduler"):
             subprocess.run(["pkill", "-f", f"/usr/local/bin/{p}"], stderr=subprocess.DEVNULL)
-        self.stop_fireworks_only()
+        self.stop_all_shows()
         Gtk.main_quit()
 
 if __name__ == "__main__":

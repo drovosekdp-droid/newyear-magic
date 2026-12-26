@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+import os, sys, time, math, random, signal, ctypes
+sys.path.insert(0, "/usr/share/newyear-magic")
+import cairo, gi
+gi.require_version('Gtk', '3.0')
+gi.require_version('GdkX11', '3.0')
+from gi.repository import Gtk, Gdk, GdkX11, GLib
+
+signal.signal(signal.SIGINT, signal.SIG_DFL)
+
+x11 = ctypes.cdll.LoadLibrary("libX11.so.6")
+xfixes = ctypes.cdll.LoadLibrary("libXfixes.so.3")
+x11.XOpenDisplay.restype = ctypes.c_void_p
+xfixes.XFixesCreateRegion.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int]
+xfixes.XFixesCreateRegion.restype = ctypes.c_ulong
+xfixes.XFixesSetWindowShapeRegion.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_ulong]
+xfixes.XFixesDestroyRegion.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
+
+def set_click_through(gtk_win):
+    gdk_win = gtk_win.get_window()
+    if not gdk_win: return False
+    xid = gdk_win.get_xid()
+    dpy = x11.XOpenDisplay(None)
+    if dpy and xid:
+        reg = xfixes.XFixesCreateRegion(dpy, None, 0)
+        xfixes.XFixesSetWindowShapeRegion(dpy, xid, 2, 0, 0, reg)
+        xfixes.XFixesDestroyRegion(dpy, reg)
+        x11.XFlush(dpy)
+        x11.XCloseDisplay(dpy)
+    return False
+
+win = Gtk.Window()
+win.set_decorated(False)
+win.set_keep_above(True)
+win.set_accept_focus(False)
+win.set_skip_taskbar_hint(True)
+win.set_skip_pager_hint(True)
+win.set_app_paintable(True)
+win.set_type_hint(Gdk.WindowTypeHint.DOCK)
+vis = win.get_screen().get_rgba_visual()
+if vis: win.set_visual(vis)
+
+disp = Gdk.Display.get_default()
+mon = disp.get_primary_monitor() or disp.get_monitor(0)
+geom = mon.get_geometry()
+W, H = geom.width, geom.height
+win.set_default_size(W, H)
+win.move(0, 0)
+win.connect("map-event", lambda w, e: set_click_through(w))
+
+STAR_X = W * 0.84
+STAR_Y = max(145.0, H * 0.17)
+BASE_R = max(58.0, min(W, H) * 0.068)
+
+start_time = time.time()
+sparkles = []
+
+def spawn_sparkle():
+    ang = random.uniform(0, 2 * math.pi)
+    dist = random.uniform(10, BASE_R * 1.45)
+    sparkles.append({
+        "x": STAR_X + math.cos(ang) * dist,
+        "y": STAR_Y + math.sin(ang) * dist,
+        "vx": math.cos(ang) * random.uniform(0.15, 0.55),
+        "vy": math.sin(ang) * random.uniform(0.15, 0.55) + 0.15,
+        "life": 1.0,
+        "decay": random.uniform(0.015, 0.03),
+        "size": random.uniform(1.4, 3.0)
+    })
+
+def draw_star_polygon(cr, cx, cy, points, outer_r, inner_r, angle_offset=0.0):
+    cr.new_path()
+    total = points * 2
+    for i in range(total):
+        r = outer_r if i % 2 == 0 else inner_r
+        ang = angle_offset + (math.pi * i / points)
+        px = cx + math.cos(ang) * r
+        py = cy + math.sin(ang) * r
+        if i == 0:
+            cr.move_to(px, py)
+        else:
+            cr.line_to(px, py)
+    cr.close_path()
+
+def on_draw(widget, cr):
+    cr.set_operator(cairo.OPERATOR_SOURCE)
+    cr.set_source_rgba(0, 0, 0, 0)
+    cr.paint()
+    cr.set_operator(cairo.OPERATOR_OVER)
+
+    t = time.time() - start_time
+    fade_in = min(1.0, t / 1.8)
+    pulse = 0.88 + 0.12 * math.sin(t * 2.1)
+    shimmer = 0.85 + 0.15 * math.cos(t * 3.7)
+
+    halo_r = BASE_R * 2.6 * pulse
+    halo = cairo.RadialGradient(STAR_X, STAR_Y, 4, STAR_X, STAR_Y, halo_r)
+    halo.add_color_stop_rgba(0.0, 1.0, 0.96, 0.78, 0.68 * fade_in)
+    halo.add_color_stop_rgba(0.32, 1.0, 0.84, 0.35, 0.32 * fade_in * pulse)
+    halo.add_color_stop_rgba(0.7, 1.0, 0.72, 0.20, 0.08 * fade_in)
+    halo.add_color_stop_rgba(1.0, 1.0, 0.65, 0.10, 0.0)
+    cr.set_source(halo)
+    cr.arc(STAR_X, STAR_Y, halo_r, 0, 2 * math.pi)
+    cr.fill()
+
+    cr.save()
+    cr.translate(STAR_X, STAR_Y)
+    ray_specs = [
+        (0, BASE_R * 1.65 * shimmer),
+        (math.pi, BASE_R * 1.65 * shimmer),
+        (-math.pi / 2, BASE_R * 1.55 * pulse),
+        (math.pi / 2, BASE_R * 2.35 * pulse),
+    ]
+    for ang, length in ray_specs:
+        cr.save()
+        cr.rotate(ang)
+        grad = cairo.LinearGradient(0, 0, length, 0)
+        grad.add_color_stop_rgba(0.0, 1.0, 0.98, 0.85, 0.85 * fade_in)
+        grad.add_color_stop_rgba(0.45, 1.0, 0.86, 0.40, 0.38 * fade_in)
+        grad.add_color_stop_rgba(1.0, 1.0, 0.80, 0.25, 0.0)
+        cr.set_source(grad)
+        cr.move_to(0, -BASE_R * 0.09)
+        cr.line_to(length, 0)
+        cr.line_to(0, BASE_R * 0.09)
+        cr.close_path()
+        cr.fill()
+        cr.restore()
+    cr.restore()
+
+    diag_r = BASE_R * 1.05 * shimmer
+    draw_star_polygon(cr, STAR_X, STAR_Y, 4, diag_r, BASE_R * 0.14, math.pi / 4)
+    cr.set_source_rgba(1.0, 0.88, 0.45, 0.72 * fade_in)
+    cr.fill()
+
+    draw_star_polygon(cr, STAR_X, STAR_Y, 8, BASE_R * pulse, BASE_R * 0.28, 0.0)
+    star_grad = cairo.RadialGradient(STAR_X, STAR_Y, 2, STAR_X, STAR_Y, BASE_R)
+    star_grad.add_color_stop_rgba(0.0, 1.0, 1.0, 0.96, 0.98 * fade_in)
+    star_grad.add_color_stop_rgba(0.55, 1.0, 0.88, 0.42, 0.92 * fade_in)
+    star_grad.add_color_stop_rgba(1.0, 0.96, 0.70, 0.18, 0.80 * fade_in)
+    cr.set_source(star_grad)
+    cr.fill_preserve()
+    cr.set_line_width(1.4)
+    cr.set_source_rgba(1.0, 0.96, 0.75, 0.75 * fade_in)
+    cr.stroke()
+
+    core = cairo.RadialGradient(STAR_X, STAR_Y, 0, STAR_X, STAR_Y, BASE_R * 0.34)
+    core.add_color_stop_rgba(0.0, 1.0, 1.0, 1.0, 0.98 * fade_in)
+    core.add_color_stop_rgba(1.0, 1.0, 0.95, 0.75, 0.0)
+    cr.set_source(core)
+    cr.arc(STAR_X, STAR_Y, BASE_R * 0.34, 0, 2 * math.pi)
+    cr.fill()
+
+    for sp in sparkles:
+        a = sp["life"] * fade_in
+        cr.set_source_rgba(1.0, 0.95, 0.65, a)
+        cr.arc(sp["x"], sp["y"], sp["size"], 0, 2 * math.pi)
+        cr.fill()
+
+    return False
+
+def tick():
+    if random.random() < 0.25 and len(sparkles) < 18:
+        spawn_sparkle()
+    for sp in sparkles[:]:
+        sp["x"] += sp["vx"]
+        sp["y"] += sp["vy"]
+        sp["life"] -= sp["decay"]
+        if sp["life"] <= 0:
+            sparkles.remove(sp)
+    win.queue_draw()
+    return True
+
+win.connect("draw", on_draw)
+GLib.timeout_add(50, tick)
+win.show_all()
+GLib.timeout_add(300, lambda: set_click_through(win))
+Gtk.main()
