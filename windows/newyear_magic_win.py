@@ -188,8 +188,8 @@ class NewYearApp:
         tk.Button(bf, text='⏹ Стоп', bg='#3b4252', fg='#ff6b6b', font=('Segoe UI', 10, 'bold'), relief='flat', pady=5, command=self.stop_all_shows).pack(side='right', padx=(4, 0))
 
         sf = tk.Frame(self.root, bg='#26292e'); sf.pack(fill='x', padx=18, pady=(0, 4))
-        tk.Button(sf, text='🌟 Тест Вифлеемской звезды', bg='#3b4252', fg='#ffe082', font=('Segoe UI', 10, 'bold'), relief='flat', pady=5, command=self.start_star_test).pack(side='left', fill='x', expand=True, padx=(0, 4))
-        tk.Button(sf, text='⏹ Убрать', bg='#3b4252', fg='#ff6b6b', font=('Segoe UI', 10, 'bold'), relief='flat', pady=5, command=self.stop_star_test).pack(side='right', padx=(4, 0))
+        tk.Button(sf, text='🌟 Запустить Вифлеемскую звезду', bg='#3b4252', fg='#ffe082', font=('Segoe UI', 10, 'bold'), relief='flat', pady=5, command=self.start_star_test).pack(side='left', fill='x', expand=True, padx=(0, 4))
+        tk.Button(sf, text='⏹ Стоп', bg='#3b4252', fg='#ff6b6b', font=('Segoe UI', 10, 'bold'), relief='flat', pady=5, command=self.stop_star_test).pack(side='right', padx=(4, 0))
 
         tk.Button(self.root, text='Ярлык в меню Пуск и на Рабочий стол', bg='#2e3440', fg='#88c0d0', font=('Segoe UI', 9, 'bold'), relief='flat', pady=4, command=lambda: self.create_shortcuts(True)).pack(fill='x', padx=18, pady=(0, 4))
 
@@ -558,7 +558,7 @@ class NewYearApp:
         menu = pystray.Menu(
             pystray.MenuItem('Открыть настройки', lambda: self.root.after(0, self.show_window), default=True),
             pystray.MenuItem('🎆 Запустить салют', lambda: self.root.after(0, self.start_fireworks)),
-            pystray.MenuItem('🌟 Тест Вифлеемской звезды', lambda: self.root.after(0, self.start_star_test)),
+            pystray.MenuItem('🌟 Запустить Вифлеемскую звезду', lambda: self.root.after(0, self.start_star_test)),
             pystray.MenuItem('⏹ Остановить салют / звезду', lambda: self.root.after(0, self.stop_all_shows)),
             pystray.MenuItem('Выход', lambda: self.root.after(0, self.quit_app))
         )

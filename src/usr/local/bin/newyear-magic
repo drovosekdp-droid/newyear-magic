@@ -86,11 +86,11 @@ class ControlPanel(Gtk.Window):
         vbox.pack_start(btn_box, False, False, 2)
 
         star_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        btn_star = Gtk.Button(label="🌟 Тест Вифлеемской звезды")
+        btn_star = Gtk.Button(label="🌟 Запустить Вифлеемскую звезду")
         btn_star.get_style_context().add_class("star-btn")
         btn_star.connect("clicked", self.launch_star_test)
 
-        btn_star_stop = Gtk.Button(label="⏹ Убрать")
+        btn_star_stop = Gtk.Button(label="⏹ Стоп")
         btn_star_stop.get_style_context().add_class("stop-btn")
         btn_star_stop.connect("clicked", self.stop_star_only)
 
@@ -254,7 +254,7 @@ class ControlPanel(Gtk.Window):
         i1.connect("activate", lambda w: self.toggle_window())
         i_fw = Gtk.MenuItem(label="🎆 Запустить салют")
         i_fw.connect("activate", self.launch_fireworks_now)
-        i_st = Gtk.MenuItem(label="🌟 Тест Вифлеемской звезды")
+        i_st = Gtk.MenuItem(label="🌟 Запустить Вифлеемскую звезду")
         i_st.connect("activate", self.launch_star_test)
         i_stop = Gtk.MenuItem(label="⏹ Остановить салют / звезду")
         i_stop.connect("activate", self.stop_all_shows)
