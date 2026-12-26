@@ -15,29 +15,22 @@ WizardStyle=modern
 PrivilegesRequired=admin
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-ArchitecturesAllowed=x64compatible
-ArchitecturesInstallIn64BitMode=x64compatible
 CloseApplications=force
 
 [Languages]
 Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 Name: "ukrainian"; MessagesFile: "compiler:Languages\Ukrainian.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
-
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 Name: "autostart"; Description: "Запускать вместе с Windows / Start with Windows"; GroupDescription: "{cm:AdditionalIcons}"
-
 [Files]
 Source: "dist\NewYearMagic.exe"; DestDir: "{app}"; Flags: ignoreversion
-
 [Icons]
 Name: "{group}\Новогодняя магия"; Filename: "{app}\NewYearMagic.exe"
 Name: "{group}\Удалить Новогоднюю магию"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\Новогодняя магия"; Filename: "{app}\NewYearMagic.exe"; Tasks: desktopicon
-
 [Registry]
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "NewYearMagic"; ValueData: """{app}\NewYearMagic.exe"""; Flags: uninsdeletevalue; Tasks: autostart
-
 [Run]
 Filename: "{app}\NewYearMagic.exe"; Description: "{cm:LaunchProgram,NewYear Magic}"; Flags: nowait postinstall skipifsilent
