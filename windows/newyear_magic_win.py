@@ -187,17 +187,22 @@ class NewYearApp:
         self.music_map = {'Дискотека Авария - Новогодняя': 'avariya', 'ABBA - Happy New Year': 'abba', 'Бой курантов': 'chimes'}
         mf = tk.Frame(self.root, bg='#26292e'); mf.pack(fill='x', padx=14); mf.columnconfigure(0, weight=1)
         self.var_music = self._opt_grid(mf, 0, 0, 'Мелодия салюта', list(self.music_map.keys()), {v:k for k,v in self.music_map.items()}.get(self.cfg['fireworks_music'], 'Дискотека Авария - Новогодняя'))
-        self.var_tree_name = self._opt('Выбор ёлочки', list(self.trees.keys()) or ['Ёлочка 1'], self.cfg['tree_name'])
+        gf = tk.Frame(self.root, bg='#26292e')
+        gf.pack(fill='x', padx=14, pady=2)
+        gf.columnconfigure(0, weight=1, uniform='col')
+        gf.columnconfigure(1, weight=1, uniform='col')
+
+        self.var_tree_name = self._opt_grid(gf, 0, 0, 'Выбор ёлочки', list(self.trees.keys()) or ['Ёлочка 1'], self.cfg['tree_name'])
         self.scale_map = {'Мини (25%)': 25, 'Маленькая (50%)': 50, 'Компактная (75%)': 75, 'Стандартная (100%)': 100, 'Крупная (125%)': 125, 'Огромная (150%)': 150}
-        self.var_scale = self._opt('Размер ёлочки', list(self.scale_map.keys()), {v:k for k,v in self.scale_map.items()}.get(self.cfg['tree_scale'], 'Стандартная (100%)'))
+        self.var_scale = self._opt_grid(gf, 0, 1, 'Размер ёлочки', list(self.scale_map.keys()), {v:k for k,v in self.scale_map.items()}.get(self.cfg['tree_scale'], 'Стандартная (100%)'))
         self.snow_map = {'Лёгкий (20)': 20, 'Средний (50)': 50, 'Снегопад (85)': 85, 'Метель (160)': 160}
-        self.var_snow_cnt = self._opt('Настройки снега', list(self.snow_map.keys()), {v:k for k,v in self.snow_map.items()}.get(self.cfg['snow_count'], 'Средний (50)'))
-        self.gmode_map = {'Сверху горизонтально': 'top', 'По периметру экрана': 'perimeter'}
-        self.var_gmode = self._opt('Расположение гирлянды', list(self.gmode_map.keys()), {v:k for k,v in self.gmode_map.items()}.get(self.cfg['garland_mode'], 'Сверху горизонтально'))
-        self.gstyle_map = {'Шишки (ребристые)': 'bulbs', 'Новогодние шарики': 'balls'}
-        self.var_gstyle = self._opt('Вид гирлянды', list(self.gstyle_map.keys()), {v:k for k,v in self.gstyle_map.items()}.get(self.cfg['garland_style'], 'Шишки (ребристые)'))
-        self.gspeed_map = {'X1 (Обычная)': 1, 'X2 (Быстрая)': 2, 'X3 (Очень быстрая)': 3}
-        self.var_gspeed = self._opt('Скорость мигания', list(self.gspeed_map.keys()), {v:k for k,v in self.gspeed_map.items()}.get(self.cfg['garland_speed'], 'X1 (Обычная)'))
+        self.var_snow_cnt = self._opt_grid(gf, 1, 0, 'Снег', list(self.snow_map.keys()), {v:k for k,v in self.snow_map.items()}.get(self.cfg['snow_count'], 'Средний (50)'))
+        self.gspeed_map = {'X1 (Обычная)': 1, 'X2 (Быстрая)': 2, 'X3 (Быстрая+)': 3}
+        self.var_gspeed = self._opt_grid(gf, 1, 1, 'Скорость мигания', list(self.gspeed_map.keys()), {v:k for k,v in self.gspeed_map.items()}.get(self.cfg['garland_speed'], 'X1 (Обычная)'))
+        self.gmode_map = {'Сверху экрана': 'top', 'По периметру': 'perimeter'}
+        self.var_gmode = self._opt_grid(gf, 2, 0, 'Гирлянда (место)', list(self.gmode_map.keys()), {v:k for k,v in self.gmode_map.items()}.get(self.cfg['garland_mode'], 'Сверху экрана'))
+        self.gstyle_map = {'Шишки / лампы': 'bulbs', 'Шарики': 'balls'}
+        self.var_gstyle = self._opt_grid(gf, 2, 1, 'Гирлянда (вид)', list(self.gstyle_map.keys()), {v:k for k,v in self.gstyle_map.items()}.get(self.cfg['garland_style'], 'Шишки / лампы'))
 
     def _chk(self, text, var, bold=False):
         tk.Checkbutton(self.root, text=text, variable=var, bg='#26292e', fg='#eceff4', selectcolor='#3b4252', activebackground='#26292e', activeforeground='#eceff4', font=('Segoe UI', 11 if bold else 10, 'bold' if bold else 'normal'), anchor='w', command=self.on_ui_change).pack(fill='x', padx=18, pady=2)
