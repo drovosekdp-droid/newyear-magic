@@ -115,7 +115,7 @@ class NewYearApp:
 
         sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
         self.W, self.H = sw, sh
-        self.root.geometry(f'345x695+{sw - 365}+12')
+        self.root.geometry(f'365x545+{sw - 365}+12')
 
         self.TRANSP_COLOR = '#010203'
         self.overlay = tk.Toplevel(self.root)
@@ -185,7 +185,8 @@ class NewYearApp:
         self._chk('Запускать вместе с Windows', self.var_autostart)
 
         self.music_map = {'Дискотека Авария - Новогодняя': 'avariya', 'ABBA - Happy New Year': 'abba', 'Бой курантов': 'chimes'}
-        self.var_music = self._opt('Мелодия салюта', list(self.music_map.keys()), {v:k for k,v in self.music_map.items()}.get(self.cfg['fireworks_music'], 'Дискотека Авария - Новогодняя'))
+        mf = tk.Frame(self.root, bg='#26292e'); mf.pack(fill='x', padx=14); mf.columnconfigure(0, weight=1)
+        self.var_music = self._opt_grid(mf, 0, 0, 'Мелодия салюта', list(self.music_map.keys()), {v:k for k,v in self.music_map.items()}.get(self.cfg['fireworks_music'], 'Дискотека Авария - Новогодняя'))
         self.var_tree_name = self._opt('Выбор ёлочки', list(self.trees.keys()) or ['Ёлочка 1'], self.cfg['tree_name'])
         self.scale_map = {'Мини (25%)': 25, 'Маленькая (50%)': 50, 'Компактная (75%)': 75, 'Стандартная (100%)': 100, 'Крупная (125%)': 125, 'Огромная (150%)': 150}
         self.var_scale = self._opt('Размер ёлочки', list(self.scale_map.keys()), {v:k for k,v in self.scale_map.items()}.get(self.cfg['tree_scale'], 'Стандартная (100%)'))
@@ -201,13 +202,15 @@ class NewYearApp:
     def _chk(self, text, var, bold=False):
         tk.Checkbutton(self.root, text=text, variable=var, bg='#26292e', fg='#eceff4', selectcolor='#3b4252', activebackground='#26292e', activeforeground='#eceff4', font=('Segoe UI', 11 if bold else 10, 'bold' if bold else 'normal'), anchor='w', command=self.on_ui_change).pack(fill='x', padx=18, pady=2)
 
-    def _opt(self, lbl, vals, cur):
-        tk.Label(self.root, text=lbl, bg='#26292e', fg='#b0b7c3', font=('Segoe UI', 9), anchor='w').pack(fill='x', padx=18, pady=(1, 0))
+    def _opt_grid(self, parent, row, col, lbl, vals, cur):
+        cell = tk.Frame(parent, bg='#26292e')
+        cell.grid(row=row, column=col, sticky='ew', padx=4, pady=2)
+        tk.Label(cell, text=lbl, bg='#26292e', fg='#b0b7c3', font=('Segoe UI', 9), anchor='w').pack(fill='x')
         var = tk.StringVar(value=cur if cur in vals else (vals[0] if vals else ''))
-        om = tk.OptionMenu(self.root, var, *vals, command=lambda _: self.on_ui_change())
+        om = tk.OptionMenu(cell, var, *vals, command=lambda _: self.on_ui_change())
         om.config(bg='#3b4252', fg='#ffffff', activebackground='#4c566a', activeforeground='#ffffff', highlightthickness=0, relief='flat', anchor='w', font=('Segoe UI', 9))
         om['menu'].config(bg='#2e3238', fg='#ffffff', activebackground='#5e81ac', activeforeground='#ffffff', font=('Segoe UI', 9))
-        om.pack(fill='x', padx=18, pady=(0, 1))
+        om.pack(fill='x')
         return var
 
     def create_shortcuts(self, notify=False):
