@@ -16,7 +16,7 @@
 
 [![NewYear Magic v3.0 Demo](https://youtube.com)](https://youtube.com)
 
-▶ **[Дивитися відео на YouTube / Watch on YouTube / Смотреть на YouTube]([https://youtube.com](https://www.youtube.com/watch?v=7JIAkefNuCc))**
+▶ **[Дивитися відео на YouTube / Watch on YouTube / Смотреть на YouTube](https://youtube.com](https://www.youtube.com/watch?v=7JIAkefNuCc)**
 
 # / Screenshots / Скриншоты
 
