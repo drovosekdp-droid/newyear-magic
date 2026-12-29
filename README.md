@@ -14,9 +14,9 @@
 
 ## 🎬 Відеоогляд / Video Demo / Видеообзор
 
-[![▶ Дивитися відео на YouTube / Watch on YouTube / Смотреть на YouTube](screenshots/deb22.3.jpg)](https://youtube.com7JIAkefNuCc)
+[![▶ Дивитися відео на YouTube / Watch on YouTube / Смотреть на YouTube](screenshots/deb22.3.jpg)](https://https://youtube.com)
 
-▶ **[Дивитися відео на YouTube / Watch on YouTube / Смотреть на YouTube](https://youtube.com7JIAkefNuCc)**
+▶ **[Дивитися відео на YouTube / Watch on YouTube / Смотреть на YouTube](https://https://youtube.com)**
 
 # / Screenshots / Скриншоты
 
