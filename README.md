@@ -12,6 +12,12 @@
 
 ---
 
+## 🎬 Відеоогляд / Video Demo / Видеообзор
+
+[![NewYear Magic v3.0 Demo](https://youtube.com)](https://youtube.com)
+
+▶ **[Дивитися відео на YouTube / Watch on YouTube / Смотреть на YouTube](https://youtube.com)**
+
 # / Screenshots / Скриншоты
 
 <table>
