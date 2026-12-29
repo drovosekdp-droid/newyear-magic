@@ -14,9 +14,9 @@
 
 ## 🎬 Відеоогляд / Video Demo / Видеообзор
 
-[![NewYear Magic v3.0 Demo](https://https://ytimg.com/vi/7JIAkefNuCc/hqdefault.jpg)](https://youtu.be/7JIAkefNuCc)
+[![▶ Дивитися відео на YouTube / Watch on YouTube / Смотреть на YouTube](screenshots/deb22.3.jpg)](https://youtube.com)
 
-▶ **[Дивитися відео на YouTube / Watch on YouTube / Смотреть на YouTube](https://youtu.be/7JIAkefNuCc)**
+▶ **[Дивитися відео на YouTube / Watch on YouTube / Смотреть на YouTube](https://youtube.com)**
 
 # / Screenshots / Скриншоты
 
